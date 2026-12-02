@@ -20,12 +20,6 @@ export function AppProviders({ children }: AppProvidersProps) {
         <ToastContainer
           rtl={isArabic}
           position={isArabic ? "top-right" : "top-left"}
-          theme="colored"
-          style={
-            {
-              "--toastify-color-success": "#2563eb",
-            } as React.CSSProperties
-          }
         />
       </PersistGate>
     </Provider>

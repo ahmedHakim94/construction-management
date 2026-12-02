@@ -11,6 +11,30 @@ import type { LoginFormData } from "../schemas/login.schema";
 import { useLoginMutation } from "../services/authApi";
 import { ROUTE_PATHS } from "@/app/router";
 
+const DEMO_ACCOUNTS =
+  import.meta.env.VITE_ENABLE_DEMO_ACCOUNTS === "true"
+    ? ([
+        {
+          id: "super_admin",
+          labelKey: "demoProjectsManager",
+          email: "superAdmin@gmail.com",
+          password: "superAdmin123",
+        },
+        {
+          id: "admin",
+          labelKey: "demoProjectManager",
+          email: "admin@gmail.com",
+          password: "admin123",
+        },
+        {
+          id: "user",
+          labelKey: "demoUser",
+          email: "user@gmail.com",
+          password: "user123",
+        },
+      ] as const)
+    : [];
+
 export function LoginForm() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -18,7 +42,7 @@ export function LoginForm() {
 
   // const [isLoading, setIsLoading] = useState(false);
 
-  const { control, handleSubmit } = useForm<LoginFormData>({
+  const { control, handleSubmit, setValue } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -43,6 +67,16 @@ export function LoginForm() {
     } catch (error) {
       console.error("Login failed:", error);
     }
+  };
+
+  const handleDemoLogin = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    if (isLoading) return;
+    setValue("email", account.email, { shouldValidate: true });
+    setValue("password", account.password, { shouldValidate: true });
+    void onSubmit({
+      email: account.email,
+      password: account.password,
+    });
   };
 
   return (
@@ -126,6 +160,29 @@ export function LoginForm() {
           </Button>
         </Stack>
       </Box>
+
+      {DEMO_ACCOUNTS.length > 0 && (
+        <Box className="login-form__demo">
+          <Typography className="login-form__demo-title">
+            {t("demoAccountsTitle")}
+          </Typography>
+
+          <Box className="login-form__demo-grid">
+            {DEMO_ACCOUNTS.map((account) => (
+              <Button
+                key={account.id}
+                type="button"
+                variant="outlined"
+                disabled={isLoading}
+                className="login-form__demo-button"
+                onClick={() => handleDemoLogin(account)}
+              >
+                {t(account.labelKey)}
+              </Button>
+            ))}
+          </Box>
+        </Box>
+      )}
     </Box>
   );
 }

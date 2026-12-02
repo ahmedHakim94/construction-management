@@ -398,6 +398,57 @@
       color: #fff !important;
     }
   }
+
+  // ==========================================
+  // Demo Accounts (Staging / Dev Only)
+  // ==========================================
+
+  &__demo {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid $color-border;
+  }
+
+  &__demo-title {
+    margin-bottom: 12px !important;
+    color: $color-muted !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    text-align: start;
+  }
+
+  &__demo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  &__demo-button {
+    min-height: 44px;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+    border-color: $color-border !important;
+    background: $color-surface !important;
+    color: $color-text !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.2s ease !important;
+
+    &:hover {
+      border-color: $color-primary !important;
+      background: rgba(15, 23, 42, 0.04) !important;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
 }
 
 // ============================================================
@@ -627,6 +678,10 @@
 
     &__submit {
       width: 100%;
+    }
+
+    &__demo-grid {
+      grid-template-columns: 1fr;
     }
   }
 }
