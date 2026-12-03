@@ -60,6 +60,19 @@
   "transfer": "تحويل بنكي",
   "export": "تصدير",
   "exportExcel": "تصدير Excel (.xlsx)",
-  "exportPdf": "تصدير PDF (.pdf)"
+  "exportPdf": "تصدير PDF (.pdf)",
+  "year": "السنة",
+  "selectYear": "اختر السنة",
+  "allYears": "كل السنوات",
+  "month": "الشهر",
+  "selectMonth": "اختر الشهر",
+  "allMonths": "كل الشهور",
+  "unpaid": "غير مدفوعة",
+  "partiallyPaid": "مدفوعة جزئياً",
+  "paid": "مدفوعة",
+  "viewDetails": "عرض التفاصيل",
+  "totalAmount": "المبلغ الإجمالي",
+  "errorLoadingData": "حدث خطأ أثناء تحميل البيانات.",
+  "paymentAmountRange": "يجب أن يكون المبلغ أكبر من 0 ولا يتجاوز {{max}}"
 }
 

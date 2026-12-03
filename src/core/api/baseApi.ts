@@ -66,6 +66,7 @@ const baseQueryWithNotifications: BaseQueryFn<
     // Auto logout when an authenticated request returns 401.
     if (result.error.status === 401 && token && !isLoginRequest) {
       api.dispatch(logout());
+      api.dispatch(baseApi.util.resetApiState());
 
       notify.error("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى");
 

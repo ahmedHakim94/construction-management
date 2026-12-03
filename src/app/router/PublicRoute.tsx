@@ -9,15 +9,17 @@ interface PublicRouteProps {
 }
 
 export function PublicRoute({ children }: PublicRouteProps) {
-  const { isAuthenticated, role } = useAppSelector((state) => ({
-    isAuthenticated: state.auth.isAuthenticated,
-    role: state.auth.user?.role,
-  }));
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const role = useAppSelector((state) => state.auth.user?.role);
 
   if (isAuthenticated) {
     return (
       <Navigate
-        to={role === "admin" ? ROUTE_PATHS.dashboard : "/equipment"}
+        to={
+          role === "super_admin" || role === "admin"
+            ? ROUTE_PATHS.dashboard
+            : ROUTE_PATHS.equipment
+        }
         replace
       />
     );

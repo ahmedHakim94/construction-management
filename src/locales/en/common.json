@@ -27,5 +27,6 @@
   "home": "Dashboard",
   "external": "External",
   "permissions": "Permissions",
-  "users": "Users"
+  "users": "Users",
+  "required": "This field is required"
 }

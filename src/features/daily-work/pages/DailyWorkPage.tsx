@@ -64,7 +64,8 @@ export function DailyWorkPage() {
 
   const [addWorkDaily] = useCreateDailyWorkMutation();
   const [updateWorkDaily] = useUpdateDailyWorkMutation();
-  const [deleteWorkDaily] = useDeleteDailyWorkMutation();
+  const [deleteWorkDaily, { isLoading: isDeleting }] =
+    useDeleteDailyWorkMutation();
 
   const total = dailyWorkData?.pagination?.total ?? 0;
 
@@ -128,10 +129,13 @@ export function DailyWorkPage() {
     if (!selectedRecord) return;
     try {
       await deleteWorkDaily(selectedRecord.id).unwrap();
+      if ((dailyWorkData?.data?.length ?? 0) === 1 && page > 1) {
+        setPage((prev) => Math.max(prev - 1, 1));
+      }
+    } catch {
+      // Error notification handled globally by baseApi
+    } finally {
       handleCloseDelete();
-    } catch (error) {
-      console.error(error);
-      throw error;
     }
   };
 
@@ -216,6 +220,7 @@ export function DailyWorkPage() {
           </>
         }
         confirmText={t("delete")}
+        loading={isDeleting}
         onClose={handleCloseDelete}
         onConfirm={handleDelete}
       />

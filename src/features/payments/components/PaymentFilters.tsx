@@ -97,7 +97,7 @@ export function PaymentFilters({
         )}
       />
 
-      <Tooltip title={t("reset Filters")} arrow>
+      <Tooltip title={t("resetFilters")} arrow>
         <IconButton
           type="button"
           onClick={onReset}

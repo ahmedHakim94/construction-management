@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AppInput, AppPasswordInput } from "@/components/ui";
 import { useAppDispatch } from "@/app/store/hooks";
+import { baseApi } from "@/core/api/baseApi";
 import { setCredentials } from "@/features/auth/store/authSlice";
 import { loginSchema } from "../schemas/login.schema";
 import type { LoginFormData } from "../schemas/login.schema";
@@ -56,6 +57,7 @@ export function LoginForm() {
     try {
       const response = await login(data).unwrap();
 
+      dispatch(baseApi.util.resetApiState());
       dispatch(
         setCredentials({
           user: response.user,
@@ -63,7 +65,12 @@ export function LoginForm() {
         }),
       );
 
-      navigate(ROUTE_PATHS.dashboard, { replace: true });
+      const defaultRoute =
+        response.user.role === "super_admin" || response.user.role === "admin"
+          ? ROUTE_PATHS.dashboard
+          : ROUTE_PATHS.equipment;
+
+      navigate(defaultRoute, { replace: true });
     } catch (error) {
       console.error("Login failed:", error);
     }

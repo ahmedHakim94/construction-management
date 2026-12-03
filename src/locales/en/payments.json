@@ -60,5 +60,18 @@
   "transfer": "Bank Transfer",
   "export": "Export",
   "exportExcel": "Export Excel (.xlsx)",
-  "exportPdf": "Export PDF (.pdf)"
+  "exportPdf": "Export PDF (.pdf)",
+  "year": "Year",
+  "selectYear": "Select year",
+  "allYears": "All Years",
+  "month": "Month",
+  "selectMonth": "Select month",
+  "allMonths": "All Months",
+  "unpaid": "Unpaid",
+  "partiallyPaid": "Partially Paid",
+  "paid": "Paid",
+  "viewDetails": "View Details",
+  "totalAmount": "Total Amount",
+  "errorLoadingData": "Error loading data.",
+  "paymentAmountRange": "Amount must be greater than 0 and at most {{max}}"
 }

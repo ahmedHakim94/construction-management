@@ -112,7 +112,7 @@ export function RecordPaymentDialog({
                 required: t("required"),
                 validate: (value) =>
                   (Number(value) > 0 && Number(value) <= remainingAmount) ||
-                  `Amount must be between 0 and ${remainingAmount}`,
+                  t("paymentAmountRange", { max: remainingAmount }),
               }}
               render={({ field }) => (
                 <TextField
