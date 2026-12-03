@@ -108,6 +108,7 @@ export interface ApiPayrollRecord {
 
 export interface MonthlyPayrollQueryParams {
   month?: string;
+  project_id?: number;
 }
 
 export interface MonthlyPayrollApiResponse {

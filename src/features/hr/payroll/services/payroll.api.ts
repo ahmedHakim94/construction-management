@@ -88,6 +88,10 @@ export const payrollApi = baseApi.injectEndpoints({
           queryParams.set("month", params.month);
         }
 
+        if (params?.project_id !== undefined) {
+          queryParams.set("project_id", String(params.project_id));
+        }
+
         const qs = queryParams.toString();
         return `/payroll${qs ? `?${qs}` : ""}`;
       },

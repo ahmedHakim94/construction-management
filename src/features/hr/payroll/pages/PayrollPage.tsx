@@ -1,4 +1,11 @@
-import { Suspense, lazy, startTransition, useCallback, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  startTransition,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 import { Box, CircularProgress, Typography, type Theme } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -7,9 +14,11 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { AppCard, AppPageHeader } from "@/components/ui";
+import { AppCard, AppPageHeader, AppSelect } from "@/components/ui";
+import type { SelectOption } from "@/components/ui/AppSelect";
 import { AppConfirmDialog } from "@/components/ui/AppConfirmDialog";
 import { useAppSelector } from "@/app/store/hooks";
+import { useGetAllProjectsQuery } from "@/features/settings/projects/services/projects.api";
 import { useDialog } from "@/hooks/useDialog";
 import { PayrollTable } from "../components/PayrollTable";
 import {
@@ -61,6 +70,18 @@ const TOOLBAR_SX = {
   mb: 2,
 } as const;
 
+const FILTERS_GROUP_SX = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 2,
+  width: { xs: "100%", sm: "auto" },
+} as const;
+
+const PROJECT_FILTER_SX = {
+  minWidth: { xs: "100%", sm: 210 },
+} as const;
+
 const LTR_NUM_SX = {
   display: "inline-block",
   fontVariantNumeric: "tabular-nums",
@@ -94,6 +115,9 @@ export function PayrollPage() {
   const [selectedMonthDate, setSelectedMonthDate] = useState<Dayjs | null>(() =>
     dayjs(`${getCurrentCairoMonth()}-01`),
   );
+  const [selectedProjectFilter, setSelectedProjectFilter] = useState<
+    number | ""
+  >("");
 
   const [detailsRecord, setDetailsRecord] = useState<
     PayrollRecord | undefined
@@ -114,8 +138,28 @@ export function PayrollPage() {
 
   const isFutureMonth = selectedMonth > currentCairoMonth;
 
+  const activeProjectFilterId =
+    isSuperAdmin && selectedProjectFilter !== ""
+      ? Number(selectedProjectFilter)
+      : undefined;
+
+  const { data: rawProjects, isFetching: projectsLoading } =
+    useGetAllProjectsQuery(undefined, {
+      skip: !isSuperAdmin,
+    });
+
+  const projectFilterOptions = useMemo<SelectOption[]>(() => {
+    const base: SelectOption[] = [{ value: "", label: t("hr:allProjects") }];
+    if (!rawProjects?.length) return base;
+    for (let i = 0; i < rawProjects.length; i += 1) {
+      const project = rawProjects[i];
+      base.push({ value: Number(project.id), label: project.name });
+    }
+    return base;
+  }, [rawProjects, t]);
+
   const { data, isLoading, isFetching } = useGetMonthlyPayrollQuery(
-    { month: selectedMonth },
+    { month: selectedMonth, project_id: activeProjectFilterId },
     { skip: !isSuperAdmin },
   );
 
@@ -129,6 +173,12 @@ export function PayrollPage() {
   const handleMonthChange = useCallback((value: Dayjs | null) => {
     startTransition(() => {
       setSelectedMonthDate(value);
+    });
+  }, []);
+
+  const handleProjectFilterChange = useCallback((value: string | number) => {
+    startTransition(() => {
+      setSelectedProjectFilter(value === "" ? "" : Number(value));
     });
   }, []);
 
@@ -195,17 +245,31 @@ export function PayrollPage() {
 
         <AppCard sx={CARD_SX}>
           <Box sx={TOOLBAR_SX}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label={t("hr:selectMonth")}
-                views={["year", "month"]}
-                openTo="month"
-                format="YYYY-MM"
-                value={selectedMonthDate}
-                onChange={handleMonthChange}
-                slotProps={MONTH_PICKER_SLOT_PROPS}
-              />
-            </LocalizationProvider>
+            <Box sx={FILTERS_GROUP_SX}>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label={t("hr:selectMonth")}
+                  views={["year", "month"]}
+                  openTo="month"
+                  format="YYYY-MM"
+                  value={selectedMonthDate}
+                  onChange={handleMonthChange}
+                  slotProps={MONTH_PICKER_SLOT_PROPS}
+                />
+              </LocalizationProvider>
+
+              {isSuperAdmin ? (
+                <Box sx={PROJECT_FILTER_SX}>
+                  <AppSelect
+                    options={projectFilterOptions}
+                    value={selectedProjectFilter}
+                    onChange={handleProjectFilterChange}
+                    loading={projectsLoading}
+                    placeholder={t("hr:allProjects")}
+                  />
+                </Box>
+              ) : null}
+            </Box>
 
             <Box sx={getTotalSummarySx}>
               <Typography variant="body2" color="text.secondary">
