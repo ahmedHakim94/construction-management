@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AppCard, AppPageHeader } from "@/components/ui";
 import {
-  useGetUsersQuery,
+  useGetPermissionUsersQuery,
   useGetRolePermissionsQuery,
   useUpdateRolePermissionsMutation,
 } from "../services/rolePermissionsApi";
@@ -62,7 +62,7 @@ export function PermissionsPage() {
     data: usersData,
     isLoading: isUsersLoading,
     isError: isUsersError,
-  } = useGetUsersQuery();
+  } = useGetPermissionUsersQuery();
 
   const {
     currentData,
@@ -151,18 +151,18 @@ export function PermissionsPage() {
               <CircularProgress size={24} />
             ) : isUsersError ? (
               <Alert severity="error">
-                Unable to load users.
+                {t("permissions.loadUsersError")}
               </Alert>
             ) : (
               <FormControl fullWidth>
                 <InputLabel id="permissions-user-label">
-                  Select User
+                  {t("permissions.selectUser")}
                 </InputLabel>
 
                 <Select
                   labelId="permissions-user-label"
                   value={selectedUserId ?? ""}
-                  label="Select User"
+                  label={t("permissions.selectUser")}
                   disabled={isSaving}
                   onChange={(event) => {
                     setSelectedUserId(Number(event.target.value));
@@ -181,7 +181,7 @@ export function PermissionsPage() {
 
             {!isUsersLoading && !isUsersError && users.length === 0 && (
               <Alert severity="info">
-                No users available.
+                {t("permissions.noUsersAvailable")}
               </Alert>
             )}
 
@@ -202,7 +202,7 @@ export function PermissionsPage() {
                         {t("permissions.error")}
                       </Typography>
                       <Button onClick={() => refetch()}>
-                        Retry
+                        {t("permissions.retry")}
                       </Button>
                     </Stack>
                   </Alert>

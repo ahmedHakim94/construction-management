@@ -1,6 +1,7 @@
 import { lazy, type ReactNode } from "react";
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import { Box, CircularProgress, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 import { AuthLayout } from "@/app/layouts/AuthLayout";
 import { MainLayout } from "@/app/layouts/MainLayout";
@@ -156,6 +157,7 @@ function RequirePermission({
   superAdminOnly = false,
   children,
 }: RequirePermissionProps) {
+  const { t } = useTranslation();
   const { hasPermission, isLoading, isError } = usePermissions();
 
   const role = useAppSelector((state) => state.auth.user?.role);
@@ -187,7 +189,7 @@ function RequirePermission({
   }
 
   if (isError) {
-    return <Typography sx={{ p: 4 }}>Unable to load permissions.</Typography>;
+    return <Typography sx={{ p: 4 }}>{t("unableToLoadPermissions")}</Typography>;
   }
 
   const allowed =
@@ -204,13 +206,15 @@ function RequirePermission({
 }
 
 function AccessDenied() {
+  const { t } = useTranslation();
+
   return (
     <Box sx={{ p: 4 }}>
       <Typography variant="h5" fontWeight={700}>
-        403 - Access Denied
+        {t("accessDeniedTitle")}
       </Typography>
       <Typography color="text.secondary" sx={{ mt: 1 }}>
-        You don't have permission to access this page.
+        {t("accessDeniedMessage")}
       </Typography>
     </Box>
   );

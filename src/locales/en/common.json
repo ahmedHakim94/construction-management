@@ -28,5 +28,14 @@
   "external": "External",
   "permissions": "Permissions",
   "users": "Users",
-  "required": "This field is required"
+  "required": "This field is required",
+  "view": "View",
+  "edit": "Edit",
+  "unlink": "Unlink",
+  "activate": "Activate",
+  "deactivate": "Deactivate",
+  "noDataAvailable": "No data available",
+  "accessDeniedTitle": "403 - Access Denied",
+  "accessDeniedMessage": "You don't have permission to access this page.",
+  "unableToLoadPermissions": "Unable to load permissions."
 }

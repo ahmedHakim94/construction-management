@@ -81,8 +81,10 @@ export function UsersPage() {
     totalPages: 1,
   };
 
-  // RTK Query: fetch real projects for filtering
-  const { data: projects } = useGetAllProjectsQuery();
+  // RTK Query: fetch real projects for filtering (super_admin only)
+  const { data: projects } = useGetAllProjectsQuery(undefined, {
+    skip: !isSuperAdmin,
+  });
 
   // RTK Query Mutations
   const [createUser] = useCreateUserMutation();
@@ -302,7 +304,8 @@ export function UsersPage() {
             {t(
               isDeactivating ? "confirmDeactivateUser" : "confirmActivateUser",
             )}
-            <strong>{` ${selectedUser?.name ?? ""} ?`}</strong>
+            {selectedUser?.name ? <strong>{` ${selectedUser.name}`}</strong> : null}
+            {"؟"}
           </>
         }
         confirmText={t("confirm")}
@@ -317,7 +320,8 @@ export function UsersPage() {
         message={
           <>
             {t("confirmDeleteUser")}
-            <strong>{` ${selectedUser?.name ?? ""} ?`}</strong>
+            {selectedUser?.name ? <strong>{` ${selectedUser.name}`}</strong> : null}
+            {"؟"}
           </>
         }
         confirmText={t("delete")}

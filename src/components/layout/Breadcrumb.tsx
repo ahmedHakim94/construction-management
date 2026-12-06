@@ -23,6 +23,7 @@ export function Breadcrumb() {
       projects: "projects",
       tasks: "tasks",
       permissions: "permissions",
+      users: "users",
       hr: "hr",
       employees: "employees",
       attendance: "attendance",

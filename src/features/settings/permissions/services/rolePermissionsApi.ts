@@ -30,7 +30,7 @@ export const rolePermissionsApi = baseApi.injectEndpoints({
       query: () => "/role-permissions/me",
     }),
 
-    getUsers: builder.query<
+    getPermissionUsers: builder.query<
       {
         users: {
           id: number;
@@ -42,7 +42,8 @@ export const rolePermissionsApi = baseApi.injectEndpoints({
       },
       void
     >({
-      query: () => "/users",
+      query: () => "/users?role=user&limit=100",
+      providesTags: [{ type: "Users", id: "LIST" }],
     }),
   }),
 });
@@ -51,5 +52,5 @@ export const {
   useGetRolePermissionsQuery,
   useUpdateRolePermissionsMutation,
   useGetMyPermissionsQuery,
-  useGetUsersQuery,
+  useGetPermissionUsersQuery,
 } = rolePermissionsApi;

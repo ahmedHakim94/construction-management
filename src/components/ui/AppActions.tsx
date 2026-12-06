@@ -5,6 +5,7 @@ import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
 import LinkOffOutlined from "@mui/icons-material/LinkOffOutlined";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import BlockOutlined from "@mui/icons-material/BlockOutlined";
+import { useTranslation } from "react-i18next";
 
 interface AppActionsProps {
   onView?: () => void;
@@ -28,13 +29,15 @@ export function AppActions({
   onUnlink,
   onActivate,
   onDeactivate,
-  viewTooltip = "View",
-  editTooltip = "Edit",
-  deleteTooltip = "Delete",
-  unlinkTooltip = "Unlink",
-  activateTooltip = "Activate",
-  deactivateTooltip = "Deactivate",
+  viewTooltip,
+  editTooltip,
+  deleteTooltip,
+  unlinkTooltip,
+  activateTooltip,
+  deactivateTooltip,
 }: AppActionsProps) {
+  const { t } = useTranslation();
+
   return (
     <Stack
       direction="row"
@@ -43,7 +46,7 @@ export function AppActions({
       alignItems="center"
     >
       {onView && (
-        <Tooltip title={viewTooltip}>
+        <Tooltip title={viewTooltip ?? t("view")}>
           <IconButton
             size="small"
             onClick={onView}
@@ -62,7 +65,7 @@ export function AppActions({
       )}
 
       {onEdit && (
-        <Tooltip title={editTooltip}>
+        <Tooltip title={editTooltip ?? t("edit")}>
           <IconButton
             size="small"
             onClick={onEdit}
@@ -81,7 +84,7 @@ export function AppActions({
       )}
 
       {onDelete && (
-        <Tooltip title={deleteTooltip}>
+        <Tooltip title={deleteTooltip ?? t("delete")}>
           <IconButton
             size="small"
             onClick={onDelete}
@@ -99,7 +102,7 @@ export function AppActions({
       )}
 
       {onUnlink && (
-        <Tooltip title={unlinkTooltip}>
+        <Tooltip title={unlinkTooltip ?? t("unlink")}>
           <IconButton
             size="small"
             onClick={onUnlink}
@@ -117,7 +120,7 @@ export function AppActions({
       )}
 
       {onActivate && (
-        <Tooltip title={activateTooltip}>
+        <Tooltip title={activateTooltip ?? t("activate")}>
           <IconButton
             size="small"
             onClick={onActivate}
@@ -129,7 +132,7 @@ export function AppActions({
       )}
 
       {onDeactivate && (
-        <Tooltip title={deactivateTooltip}>
+        <Tooltip title={deactivateTooltip ?? t("deactivate")}>
           <IconButton
             size="small"
             onClick={onDeactivate}

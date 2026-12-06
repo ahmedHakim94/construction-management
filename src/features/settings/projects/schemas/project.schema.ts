@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const projectSchema = z.object({
-  name: z.string().trim().min(1, "Project name is required"),
-  address: z.string().trim().min(1, "Address is required"),
+  name: z.string().trim().min(1, "projectNameRequired"),
+  address: z.string().trim().min(1, "addressRequired"),
 });
 

@@ -28,5 +28,14 @@
   "external": "خارجي",
   "permissions": "الصلاحيات",
   "users": "المستخدمين",
-  "required": "هذا الحقل مطلوب"
+  "required": "هذا الحقل مطلوب",
+  "view": "عرض",
+  "edit": "تعديل",
+  "unlink": "إلغاء الربط",
+  "activate": "تفعيل",
+  "deactivate": "إلغاء التفعيل",
+  "noDataAvailable": "لا توجد بيانات متاحة",
+  "accessDeniedTitle": "403 - غير مصرح بالوصول",
+  "accessDeniedMessage": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
+  "unableToLoadPermissions": "تعذر تحميل الصلاحيات."
 }

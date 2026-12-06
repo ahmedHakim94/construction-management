@@ -153,7 +153,10 @@ export function ProjectPage() {
         message={
           <>
             {t("deleteProject")}
-            <strong>{` ${selectedProject?.name} ?`}</strong>
+            {selectedProject?.name ? (
+              <strong>{` ${selectedProject.name}`}</strong>
+            ) : null}
+            {"؟"}
           </>
         }
         confirmText={t("delete")}

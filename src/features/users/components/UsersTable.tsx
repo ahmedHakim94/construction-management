@@ -77,10 +77,18 @@ export function UsersTable({
         flex: 1.3,
         minWidth: 170,
         renderCell: ({ row }: { row: User }) => {
-          if (row.role === "super_admin" || row.projectId === null) {
+          if (row.role === "super_admin") {
             return (
               <Typography variant="body2" color="text.secondary">
                 {t("noProjectAssigned", { defaultValue: "—" })}
+              </Typography>
+            );
+          }
+
+          if (row.projectId === null) {
+            return (
+              <Typography variant="body2" color="text.secondary">
+                {t("notAssigned", { defaultValue: "—" })}
               </Typography>
             );
           }

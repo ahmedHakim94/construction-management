@@ -154,7 +154,10 @@ export function TaskPage() {
         message={
           <>
             {t("deleteTask")}
-            <strong>{` ${selectedTask?.name} ?`}</strong>
+            {selectedTask?.name ? (
+              <strong>{` ${selectedTask.name}`}</strong>
+            ) : null}
+            {"؟"}
           </>
         }
         confirmText={t("delete")}

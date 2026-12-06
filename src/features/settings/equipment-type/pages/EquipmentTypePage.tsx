@@ -155,7 +155,10 @@ export function EquipmentTypePage() {
         message={
           <>
             {t("deleteEquipmentType")}
-            <strong>{` ${selectedEquipmentType?.name} ?`}</strong>
+            {selectedEquipmentType?.name ? (
+              <strong>{` ${selectedEquipmentType.name}`}</strong>
+            ) : null}
+            {"؟"}
           </>
         }
         confirmText={t("delete")}
