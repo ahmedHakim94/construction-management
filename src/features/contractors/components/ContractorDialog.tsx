@@ -106,6 +106,7 @@ export function ContractorDialog(props: ContractorDialogProps) {
         }}
       >
         <Typography
+          component="span"
           variant="h6"
           sx={{
             fontWeight: 600,
@@ -198,13 +199,15 @@ export function ContractorDialog(props: ContractorDialogProps) {
                       equipmentTypeId: 0,
                       model: "",
                       plateNumber: "",
-                      hourlyPrice: 0,
+                      hourlyPrice: undefined as unknown as number,
                       notes: "",
                     })
                   }
                   startIcon={<AddIcon />}
                 >
-                  {t("addAnotherEquipment")}
+                  {fields.length === 0
+                    ? t("addEquipmentItem")
+                    : t("addAnotherEquipment")}
                 </AppButton>
               </Box>
 

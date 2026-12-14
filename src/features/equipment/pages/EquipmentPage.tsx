@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import Construction from "@mui/icons-material/Construction";
 import { useTranslation } from "react-i18next";
@@ -21,27 +21,45 @@ import {
   useUpdateEquipmentMutation,
 } from "../services/equipment.api";
 import { usePermissions } from "@/features/auth/hooks/usePermissions";
+import { useAppSelector } from "@/app/store/hooks";
 
 const LIMIT = 10;
 
 export function EquipmentPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const { hasPermission } = usePermissions();
+  const role = useAppSelector((state) => state.auth.user?.role);
+  const isSuperAdmin = role === "super_admin";
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedEquipment, setSelectedEquipment] = useState<
     Equipment | undefined
   >();
+  const [unlinkTarget, setUnlinkTarget] = useState<Equipment | undefined>();
   const [mode, setMode] = useState<"create" | "edit">("create");
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const dialog = useDialog();
   const deleteDialog = useDialog();
 
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === debouncedSearch) return;
+
+    const timer = setTimeout(() => {
+      setDebouncedSearch(trimmed);
+      setPage(1);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [search, debouncedSearch]);
+
   const { data, isLoading, isFetching } = useGetEquipmentQuery({
     page,
     limit: LIMIT,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
   });
   const [addEquipment] = useCreateEquipmentMutation();
   const [editEquipment] = useUpdateEquipmentMutation();
@@ -52,7 +70,6 @@ export function EquipmentPage() {
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
-    setPage(1);
   };
 
   const handleOpenCreate = () => {
@@ -75,45 +92,41 @@ export function EquipmentPage() {
   const handleSubmit = async (
     values: EquipmentFormValues | EquipmentUpdateValues,
   ) => {
-    try {
-      if (mode === "edit" && selectedEquipment) {
-        await editEquipment({
-          id: selectedEquipment.id,
-          data: values as EquipmentUpdateValues,
-        }).unwrap();
-      } else {
-        await addEquipment(values as EquipmentFormValues).unwrap();
-      }
-
-      handleCloseDialog();
-    } catch (error) {
-      console.error(error);
-      throw error;
+    if (mode === "edit" && selectedEquipment) {
+      await editEquipment({
+        id: selectedEquipment.id,
+        data: values as EquipmentUpdateValues,
+      }).unwrap();
+    } else {
+      await addEquipment(values as EquipmentFormValues).unwrap();
     }
+
+    handleCloseDialog();
   };
 
   const handleDelete = async () => {
-    if (!selectedEquipment) return;
+    if (!unlinkTarget || (isSuperAdmin && !unlinkTarget.projectId)) {
+      deleteDialog.closeDialog();
+      return;
+    }
 
     setDeleteLoading(true);
 
     try {
       await deleteEquipment({
-        id: selectedEquipment.id,
-        ...(selectedEquipment.projectId
-          ? { project_id: selectedEquipment.projectId }
+        id: unlinkTarget.id,
+        ...(unlinkTarget.projectId
+          ? { project_id: unlinkTarget.projectId }
           : {}),
       }).unwrap();
 
       if (equipment.length === 1 && page > 1) {
         setPage((prev) => Math.max(prev - 1, 1));
       }
-
-      deleteDialog.closeDialog();
-      setSelectedEquipment(undefined);
     } catch {
       // Error handled globally
     } finally {
+      deleteDialog.closeDialog();
       setDeleteLoading(false);
     }
   };
@@ -161,7 +174,7 @@ export function EquipmentPage() {
             }
             onEdit={handleOpenEdit}
             onDelete={(item) => {
-              setSelectedEquipment(item);
+              setUnlinkTarget(item);
               deleteDialog.openDialog();
             }}
           />
@@ -178,22 +191,17 @@ export function EquipmentPage() {
 
       <AppConfirmDialog
         open={deleteDialog.open}
-        title={t("unlinkEquipment", {
-          defaultValue: "فك ربط المعدة",
-        })}
+        title={t("unlinkEquipment")}
         message={
           <>
-            {t("confirmUnlinkEquipment", {
-              defaultValue: "هل أنت متأكد من فك ربط المعدة",
-            })}
-            <strong>
-              {` ${selectedEquipment?.model ?? selectedEquipment?.id ?? ""} ?`}
-            </strong>
+            {t("confirmUnlinkEquipment")}
+            {unlinkTarget ? (
+              <strong>{` ${unlinkTarget.model || `#${unlinkTarget.id}`}`}</strong>
+            ) : null}
+            {isArabic ? "؟" : "?"}
           </>
         }
-        confirmText={t("unlink", {
-          defaultValue: "فك الربط",
-        })}
+        confirmText={t("unlink")}
         onClose={deleteDialog.closeDialog}
         onConfirm={handleDelete}
         loading={deleteLoading}

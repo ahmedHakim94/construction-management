@@ -89,7 +89,8 @@ export const contractorApi = baseApi.injectEndpoints({
 
       transformResponse: (response: ContractorResponse) => response.data,
 
-      invalidatesTags: ["Contractors", "Equipment"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["Contractors", "Equipment"],
     }),
 
     // UPDATE
@@ -105,7 +106,8 @@ export const contractorApi = baseApi.injectEndpoints({
 
       transformResponse: (response: ContractorResponse) => response.data,
 
-      invalidatesTags: ["Contractors", "Equipment"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["Contractors", "Equipment"],
     }),
 
     // DELETE
@@ -118,7 +120,7 @@ export const contractorApi = baseApi.injectEndpoints({
         method: "POST",
         ...(project_ids && { body: { project_ids } }),
       }),
-      invalidatesTags: ["Contractors"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Contractors"]),
     }),
 
     // external contractor
@@ -149,7 +151,7 @@ export const contractorApi = baseApi.injectEndpoints({
         data: ExternalContractor;
       }) => response.data,
 
-      invalidatesTags: ["Contractors"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Contractors"]),
     }),
 
     getAvailableContractors: builder.query<
@@ -179,7 +181,7 @@ export const contractorApi = baseApi.injectEndpoints({
         body: data,
       }),
 
-      invalidatesTags: ["Contractors"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Contractors"]),
     }),
 
     getContractorProjects: builder.query<ContractorProject[], number>({
@@ -202,7 +204,7 @@ export const contractorApi = baseApi.injectEndpoints({
         method: "PUT",
         body: { status },
       }),
-      invalidatesTags: ["Contractors"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Contractors"]),
     }),
   }),
 });

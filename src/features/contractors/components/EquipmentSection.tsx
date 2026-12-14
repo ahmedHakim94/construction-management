@@ -144,7 +144,11 @@ export function EquipmentSection({
                   value={field.value}
                   onChange={field.onChange}
                   loading={equipmentTypesLoading}
-                  error={fieldState.error?.message}
+                  error={
+                    fieldState.error?.message
+                      ? t(fieldState.error.message)
+                      : undefined
+                  }
                   placeholder={t("selectPlaceholder")}
                   menuPlacement="top"
                   maxMenuHeight={180}
@@ -191,12 +195,17 @@ export function EquipmentSection({
                     label={t("hourRate")}
                     type="number"
                     required
-                    value={inputField.value}
-                    onChange={(event) =>
-                      inputField.onChange(Number(event.target.value))
-                    }
+                    value={inputField.value ?? ""}
+                    onChange={(event) => {
+                      const raw = event.target.value;
+                      inputField.onChange(raw === "" ? undefined : Number(raw));
+                    }}
                     error={Boolean(fieldState.error)}
-                    helperText={fieldState.error?.message}
+                    helperText={
+                      fieldState.error?.message
+                        ? t(fieldState.error.message)
+                        : undefined
+                    }
                     inputProps={{ min: 0, step: 0.01 }}
                     InputProps={{
                       startAdornment: (

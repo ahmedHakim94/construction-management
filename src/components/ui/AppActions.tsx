@@ -15,6 +15,7 @@ interface AppActionsProps {
   editTooltip?: string;
   deleteTooltip?: string;
   onUnlink?: () => void;
+  unlinkDisabled?: boolean;
   unlinkTooltip?: string;
   onActivate?: () => void;
   onDeactivate?: () => void;
@@ -27,6 +28,7 @@ export function AppActions({
   onEdit,
   onDelete,
   onUnlink,
+  unlinkDisabled = false,
   onActivate,
   onDeactivate,
   viewTooltip,
@@ -103,19 +105,22 @@ export function AppActions({
 
       {onUnlink && (
         <Tooltip title={unlinkTooltip ?? t("unlink")}>
-          <IconButton
-            size="small"
-            onClick={onUnlink}
-            sx={{
-              color: "warning.main",
-              p: 0.75,
-              "&:hover": {
-                bgcolor: "action.hover",
-              },
-            }}
-          >
-            <LinkOffOutlined sx={{ fontSize: 18 }} />
-          </IconButton>
+          <span style={{ display: "inline-flex" }}>
+            <IconButton
+              size="small"
+              disabled={unlinkDisabled}
+              onClick={unlinkDisabled ? undefined : onUnlink}
+              sx={{
+                color: "warning.main",
+                p: 0.75,
+                "&:hover": {
+                  bgcolor: "action.hover",
+                },
+              }}
+            >
+              <LinkOffOutlined sx={{ fontSize: 18 }} />
+            </IconButton>
+          </span>
         </Tooltip>
       )}
 

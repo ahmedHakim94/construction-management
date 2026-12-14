@@ -36,7 +36,8 @@ export default function UnlinkContractorDialog({
   onClose,
   onSuccess,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const role = useAppSelector((state) => state.auth.user?.role);
   const isSuperAdmin = role === "super_admin";
 
@@ -80,8 +81,8 @@ export default function UnlinkContractorDialog({
       }).unwrap();
       onSuccess?.();
       onClose();
-    } catch (error) {
-      console.error("Failed to unlink contractor:", error);
+    } catch {
+      // Error notification handled globally by baseApi
     }
   };
 
@@ -97,7 +98,9 @@ export default function UnlinkContractorDialog({
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Typography>
-            {t("unlinkContractorMessage")} <strong>{contractor?.name}</strong>؟
+            {t("unlinkContractorMessage")}
+            {contractor?.name ? <strong>{` ${contractor.name}`}</strong> : null}
+            {isArabic ? "؟" : "?"}
           </Typography>
 
           {isSuperAdmin ? (

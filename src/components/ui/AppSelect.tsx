@@ -89,6 +89,7 @@ export function AppSelect({
 
   const resolvedLoadingText = loadingText ?? t("common:loading");
   const resolvedEmptyText = emptyText ?? t("common:noData");
+  const resolvedPlaceholder = placeholder ?? (isRtl ? "اختر..." : "Select...");
 
   const getLoadingMessage = useCallback(
     () => resolvedLoadingText,
@@ -113,7 +114,7 @@ export function AppSelect({
           options={loading ? EMPTY_OPTIONS : options}
           value={selectedOption}
           onChange={(option) => onChange?.(option?.value ?? "")}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           isRtl={isRtl}
           isLoading={loading}
           isDisabled={disabled}

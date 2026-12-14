@@ -65,7 +65,8 @@ export const equipmentApi = baseApi.injectEndpoints({
 
       transformResponse: (response: EquipmentResponse) => response.data,
 
-      invalidatesTags: ["Equipment", "Contractors"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["Equipment", "Contractors"],
     }),
 
     // UPDATE
@@ -81,7 +82,8 @@ export const equipmentApi = baseApi.injectEndpoints({
 
       transformResponse: (response: EquipmentResponse) => response.data,
 
-      invalidatesTags: ["Equipment", "Contractors"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["Equipment", "Contractors"],
     }),
 
     // DELETE
@@ -95,7 +97,8 @@ export const equipmentApi = baseApi.injectEndpoints({
         params: project_id != null ? { project_id } : {},
       }),
 
-      invalidatesTags: ["Equipment", "Contractors"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["Equipment", "Contractors"],
     }),
 
     // GET AVAILABLE EQUIPMENT
@@ -128,7 +131,7 @@ export const equipmentApi = baseApi.injectEndpoints({
         body: data,
       }),
 
-      invalidatesTags: ["Equipment"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Equipment"]),
     }),
   }),
 });

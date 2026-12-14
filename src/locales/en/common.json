@@ -37,5 +37,8 @@
   "noDataAvailable": "No data available",
   "accessDeniedTitle": "403 - Access Denied",
   "accessDeniedMessage": "You don't have permission to access this page.",
-  "unableToLoadPermissions": "Unable to load permissions."
+  "unableToLoadPermissions": "Unable to load permissions.",
+  "open": "Open",
+  "close": "Close",
+  "clear": "Clear"
 }

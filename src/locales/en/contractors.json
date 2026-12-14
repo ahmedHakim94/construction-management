@@ -1,7 +1,7 @@
 {
   "contractors": "Contractors",
   "contractorsDescription": "Manage contractor records and status updates.",
-  "searchContractors": "Search code, name, phone",
+  "searchContractors": "Search by name or phone",
   "addContractor": "Add Contractor",
   "editContractor": "Edit Contractor",
   "deleteContractor": "Delete Contractor",
@@ -18,6 +18,7 @@
   "selectEquipmentTypes": "Select Equipment Types",
   "selectEquipmentTypesDescription": "Select the equipment types owned by the contractor *",
   "equipmentData": "Equipment Data",
+  "addEquipmentItem": "Add Equipment",
   "addAnotherEquipment": "Add Another Equipment",
   "linkExistingContractor": "Link Existing Contractor",
   "selectProject": "Select Project",
@@ -36,5 +37,9 @@
   "activateContractor":"Activate Contractor",
   "deactivateContractor":"Deactivate Contractor",
   "confirmActivateContractor":"Are you sure you want to activate the contractor",
-  "confirmDeactivateContractor":"Are you sure you want to deactivate the contractor"
+  "confirmDeactivateContractor":"Are you sure you want to deactivate the contractor",
+  "contractorNameRequired": "Contractor name is required",
+  "contractorPhoneRequired": "Phone is required",
+  "contractorPhoneInvalid": "Invalid phone number (must be 7 to 15 digits)",
+  "projectRequired": "Project is required"
 }

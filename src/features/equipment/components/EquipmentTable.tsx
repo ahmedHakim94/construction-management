@@ -44,45 +44,45 @@ export function EquipmentTable({
         field: "contractorName",
         headerName: t("contractorName"),
         flex: 1.2,
-        minWidth: 180,
+        minWidth: 130,
       },
       {
         field: "equipmentTypeName",
         headerName: t("equipmentType"),
-        flex: 1.2,
-        minWidth: 180,
+        flex: 1.1,
+        minWidth: 115,
       },
       {
         field: "model",
         headerName: t("model"),
-        flex: 1,
-        minWidth: 140,
+        flex: 0.9,
+        minWidth: 95,
       },
       {
         field: "hourlyPrice",
         headerName: t("hourRate"),
-        flex: 0.8,
-        minWidth: 120,
+        flex: 0.75,
+        minWidth: 85,
       },
 
       {
         field: "plateNumber",
         headerName: t("plateNumber"),
-        flex: 1,
-        minWidth: 140,
+        flex: 0.85,
+        minWidth: 95,
       },
 
       {
         field: "createdAt",
         headerName: t("createdDate"),
-        flex: 1,
-        minWidth: 140,
+        flex: 0.9,
+        minWidth: 100,
       },
       {
         field: "notes",
         headerName: t("notes"),
-        flex: 1.2,
-        minWidth: 180,
+        flex: 1.1,
+        minWidth: 110,
       },
       ...(hasActions
         ? [
@@ -91,14 +91,21 @@ export function EquipmentTable({
               headerName: t("actions"),
               sortable: false,
               filterable: false,
-              flex: 0.8,
-              minWidth: 110,
-              renderCell: ({ row }: { row: Equipment }) => (
-                <AppActions
-                  onEdit={canEdit ? () => onEdit(row) : undefined}
-                  onUnlink={canDelete ? () => onDelete(row) : undefined}
-                />
-              ),
+              flex: 0.75,
+              minWidth: 96,
+              renderCell: ({ row }: { row: Equipment }) => {
+                const isLinked = Boolean(row.projectId);
+                return (
+                  <AppActions
+                    onEdit={canEdit ? () => onEdit(row) : undefined}
+                    onUnlink={canDelete ? () => onDelete(row) : undefined}
+                    unlinkDisabled={!isLinked}
+                    unlinkTooltip={
+                      isLinked ? undefined : t("equipmentNotLinked")
+                    }
+                  />
+                );
+              },
             },
           ]
         : []),

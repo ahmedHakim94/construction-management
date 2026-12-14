@@ -22,7 +22,7 @@ import {
 } from "@/components/ui";
 
 import {
-  equipmentSchema,
+  createEquipmentSchema,
   updateEquipmentSchema,
 } from "../schemas/equipment.schema";
 import type {
@@ -72,18 +72,26 @@ export function EquipmentDialog({
   const isSuperAdminCreate = isSuperAdmin && isCreate;
   const isLinkMode = isCreate && createMode === "existing";
 
+  const resolver = useMemo(
+    () =>
+      zodResolver(
+        isCreate
+          ? createEquipmentSchema(isSuperAdminCreate)
+          : updateEquipmentSchema,
+      ) as unknown as Resolver<EquipmentFormValues>,
+    [isCreate, isSuperAdminCreate],
+  );
+
   const { control, handleSubmit, reset, setValue, setError, clearErrors } =
     useForm<EquipmentFormValues>({
-      resolver: zodResolver(
-        isCreate ? equipmentSchema : updateEquipmentSchema,
-      ) as unknown as Resolver<EquipmentFormValues>,
+      resolver,
       defaultValues: {
         project_id: undefined,
         contractorId: 0,
         equipmentTypeId: 0,
         model: "",
         plateNumber: "",
-        hourlyPrice: 0,
+        hourlyPrice: undefined as unknown as number,
         notes: "",
       },
     });
@@ -183,7 +191,10 @@ export function EquipmentDialog({
       equipmentTypeId: equipment?.equipmentTypeId ?? 0,
       model: equipment?.model ?? "",
       plateNumber: equipment?.plateNumber ?? "",
-      hourlyPrice: Number(equipment?.hourlyPrice) || 0,
+      hourlyPrice:
+        equipment?.hourlyPrice !== undefined && equipment?.hourlyPrice !== null
+          ? Number(equipment.hourlyPrice)
+          : (undefined as unknown as number),
       notes: equipment?.notes ?? "",
     });
 
@@ -218,7 +229,7 @@ export function EquipmentDialog({
     if (isSuperAdminCreate && !values.project_id) {
       setError("project_id", {
         type: "manual",
-        message: t("required"),
+        message: "projectRequired",
       });
       return;
     }
@@ -234,34 +245,38 @@ export function EquipmentDialog({
       }
 
       onClose();
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // Error notification handled globally by baseApi
     } finally {
       setLoading(false);
     }
   };
 
   const submitLink = async () => {
+    let hasError = false;
+
     if (isSuperAdminCreate && !selectedProjectId) {
       setError("project_id", {
         type: "manual",
-        message: t("required"),
+        message: "projectRequired",
       });
-      return;
+      hasError = true;
     }
 
     if (!selectedContractorId) {
       setError("contractorId", {
         type: "manual",
-        message: t("required"),
+        message: "contractorRequired",
       });
-      return;
+      hasError = true;
     }
 
     if (!selectedEquipmentId) {
       setEquipmentError(t("required"));
-      return;
+      hasError = true;
     }
+
+    if (hasError) return;
 
     setLoading(true);
 
@@ -272,13 +287,8 @@ export function EquipmentDialog({
       }).unwrap();
 
       onClose();
-    } catch (error) {
-      console.error(error);
-      setEquipmentError(
-        t("failedToLinkEquipment", {
-          defaultValue: "Failed to link equipment",
-        }),
-      );
+    } catch {
+      setEquipmentError(t("failedToLinkEquipment"));
     } finally {
       setLoading(false);
     }
@@ -354,7 +364,11 @@ export function EquipmentDialog({
                   onChange={handleProjectChange}
                   loading={projectsLoading}
                   placeholder={selectPlaceholder}
-                  error={fieldState.error?.message}
+                  error={
+                    fieldState.error?.message
+                      ? t(fieldState.error.message)
+                      : undefined
+                  }
                 />
               )}
             />
@@ -380,7 +394,11 @@ export function EquipmentDialog({
                         })
                       : selectPlaceholder
                   }
-                  error={fieldState.error?.message}
+                  error={
+                    fieldState.error?.message
+                      ? t(fieldState.error.message)
+                      : undefined
+                  }
                 />
               )}
             />
@@ -418,7 +436,11 @@ export function EquipmentDialog({
                       }
                       loading={equipmentTypesLoading}
                       placeholder={selectPlaceholder}
-                      error={fieldState.error?.message}
+                      error={
+                        fieldState.error?.message
+                          ? t(fieldState.error.message)
+                          : undefined
+                      }
                     />
                   )}
                 />
@@ -432,13 +454,18 @@ export function EquipmentDialog({
                     type="number"
                     label={t("hourRate")}
                     required
-                    value={field.value}
-                    onChange={(event) =>
-                      field.onChange(Number(event.target.value))
-                    }
+                    value={field.value ?? ""}
+                    onChange={(event) => {
+                      const raw = event.target.value;
+                      field.onChange(raw === "" ? undefined : Number(raw));
+                    }}
                     error={Boolean(fieldState.error)}
-                    helperText={fieldState.error?.message}
-                    inputProps={{ min: 0 }}
+                    helperText={
+                      fieldState.error?.message
+                        ? t(fieldState.error.message)
+                        : undefined
+                    }
+                    inputProps={{ min: 0, step: "any" }}
                   />
                 )}
               />

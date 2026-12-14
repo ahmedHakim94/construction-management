@@ -103,9 +103,16 @@ export function ContractorInfoSection({
                   required
                   options={projectOptions}
                   value={field.value ?? ""}
-                  onChange={(value) => field.onChange(Number(value))}
+                  onChange={(value) =>
+                    field.onChange(value ? Number(value) : undefined)
+                  }
                   loading={projectsLoading}
-                  error={fieldState.error?.message}
+                  placeholder={t("selectPlaceholder")}
+                  error={
+                    fieldState.error?.message
+                      ? t(fieldState.error.message)
+                      : undefined
+                  }
                 />
               )}
             />
@@ -121,7 +128,11 @@ export function ContractorInfoSection({
                 required
                 {...field}
                 error={Boolean(fieldState.error)}
-                helperText={fieldState.error?.message}
+                helperText={
+                  fieldState.error?.message
+                    ? t(fieldState.error.message)
+                    : undefined
+                }
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -144,7 +155,11 @@ export function ContractorInfoSection({
                 required
                 {...field}
                 error={Boolean(fieldState.error)}
-                helperText={fieldState.error?.message}
+                helperText={
+                  fieldState.error?.message
+                    ? t(fieldState.error.message)
+                    : undefined
+                }
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -187,7 +202,11 @@ export function ContractorInfoSection({
                 options={statusOptions}
                 value={field.value}
                 onChange={field.onChange}
-                error={fieldState.error?.message}
+                error={
+                  fieldState.error?.message
+                    ? t(fieldState.error.message)
+                    : undefined
+                }
               />
             )}
           />

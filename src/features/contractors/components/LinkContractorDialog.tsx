@@ -68,8 +68,8 @@ export function LinkContractorDialog({ open, onClose }: Props) {
       }).unwrap();
 
       onClose();
-    } catch (error) {
-      console.error("Failed to link contractor:", error);
+    } catch {
+      // Error notification handled globally by baseApi
     }
   };
 
@@ -84,6 +84,11 @@ export function LinkContractorDialog({ open, onClose }: Props) {
               options={projects}
               loading={projectsLoading}
               value={project}
+              openText={t("open")}
+              closeText={t("close")}
+              clearText={t("clear")}
+              noOptionsText={t("noData")}
+              loadingText={t("loading")}
               getOptionLabel={(option) => option.name}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               onChange={(_, value) => {
@@ -113,6 +118,11 @@ export function LinkContractorDialog({ open, onClose }: Props) {
             loading={isFetching}
             disabled={isSuperAdmin && !projectId}
             value={contractors.find((item) => item.id === contractorId) ?? null}
+            openText={t("open")}
+            closeText={t("close")}
+            clearText={t("clear")}
+            noOptionsText={t("noData")}
+            loadingText={t("loading")}
             getOptionLabel={(option) => option.name}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             onChange={(_, value) => setContractorId(value?.id ?? null)}

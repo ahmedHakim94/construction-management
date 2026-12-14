@@ -1,7 +1,7 @@
 {
   "equipment": "المعدات",
   "equipmentDescription": "تتبع توفر المعدات وصيانتها.",
-  "searchEquipment": "البحث بالمقاول، النوع، الموديل، اللوحة، الرقم، الملاحظات",
+  "searchEquipment": "البحث بالمقاول، النوع، الموديل، اللوحة",
   "addEquipment": "إضافة معدات",
   "editEquipment": "تعديل معدات",
   "deleteEquipment": "حذف معدات",
@@ -22,5 +22,12 @@
   "arabicName": "الاسم العربي",
   "englishName": "الاسم الإنجليزي",
   "equipmentTypeName": "اسم نوع المعدات",
-  "name":"الاسم"
+  "name":"الاسم",
+  "contractorRequired": "المقاول مطلوب",
+  "equipmentTypeRequired": "نوع المعدات مطلوب",
+  "hourRateMustBePositive": "سعر الساعة يجب أن يكون أكبر من 0",
+  "unlinkEquipment": "إلغاء ربط المعدة",
+  "confirmUnlinkEquipment": "هل أنت متأكد من إلغاء ربط المعدة",
+  "equipmentNotLinked": "غير مرتبطة بمشروع",
+  "failedToLinkEquipment": "فشل ربط المعدة"
 }

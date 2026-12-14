@@ -20,7 +20,8 @@ import { usePermissions } from "@/features/auth/hooks/usePermissions";
 const LIMIT = 10;
 
 export function EquipmentTypePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const { hasPermission } = usePermissions();
   const [page, setPage] = useState(1);
   const [selectedEquipmentType, setSelectedEquipmentType] = useState<
@@ -78,20 +79,21 @@ export function EquipmentTypePage() {
   };
 
   const handleDelete = async () => {
+    if (!selectedEquipmentType) {
+      deleteDialog.closeDialog();
+      return;
+    }
+
     setDeleteLoading(true);
     try {
-      if (!selectedEquipmentType) {
-        return;
-      }
       await deleteEquipmentType(selectedEquipmentType.id).unwrap();
       if (equipmentTypes.length === 1 && page > 1) {
         setPage((prev) => Math.max(prev - 1, 1));
       }
-      deleteDialog.closeDialog();
-      setSelectedEquipmentType(undefined);
     } catch {
       // error handled globally
     } finally {
+      deleteDialog.closeDialog();
       setDeleteLoading(false);
     }
   };
@@ -158,7 +160,7 @@ export function EquipmentTypePage() {
             {selectedEquipmentType?.name ? (
               <strong>{` ${selectedEquipmentType.name}`}</strong>
             ) : null}
-            {"؟"}
+            {isArabic ? "؟" : "?"}
           </>
         }
         confirmText={t("delete")}

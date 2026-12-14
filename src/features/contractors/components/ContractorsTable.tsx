@@ -107,7 +107,7 @@ export function ContractorsTable({
           ]
         : []),
     ],
-    [t, onEdit, onDelete, canEdit, canDelete, hasActions],
+    [t, onEdit, onDelete, canEdit, canDelete, hasActions, isSuperAdmin, onChangeStatus],
   );
 
   return (

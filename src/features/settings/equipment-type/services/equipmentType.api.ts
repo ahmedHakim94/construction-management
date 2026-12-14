@@ -88,7 +88,7 @@ export const equipmentTypeApi = baseApi.injectEndpoints({
 
       transformResponse: (response: EquipmentTypeResponse) => response.data,
 
-      invalidatesTags: ["EquipmentTypes"],
+      invalidatesTags: (_result, error) => (error ? [] : ["EquipmentTypes"]),
     }),
 
     // UPDATE
@@ -106,7 +106,7 @@ export const equipmentTypeApi = baseApi.injectEndpoints({
 
       transformResponse: (response: EquipmentTypeResponse) => response.data,
 
-      invalidatesTags: ["EquipmentTypes"],
+      invalidatesTags: (_result, error) => (error ? [] : ["EquipmentTypes"]),
     }),
 
     // DELETE
@@ -116,7 +116,7 @@ export const equipmentTypeApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
 
-      invalidatesTags: ["EquipmentTypes"],
+      invalidatesTags: (_result, error) => (error ? [] : ["EquipmentTypes"]),
     }),
   }),
 });

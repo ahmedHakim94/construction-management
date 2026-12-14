@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { useAppSelector } from "@/app/store/hooks";
 import { useInitialEditLoading } from "@/hooks/useInitialEditLoading";
-import { contractorSchema } from "../schemas/contractor.schema";
+import { createContractorSchema } from "../schemas/contractor.schema";
 import type { Contractor, ContractorFormValues } from "../types";
 import { useGetAllEquipmentTypeQuery } from "@/features/settings/equipment-type/services/equipmentType.api";
 import { useGetAllProjectsQuery } from "@/features/settings/projects/services/projects.api";
@@ -45,8 +45,13 @@ export function useContractorForm({
   const role = useAppSelector((state) => state.auth.user?.role);
   const isSuperAdmin = role === "super_admin";
 
+  const schema = useMemo(
+    () => createContractorSchema(isSuperAdmin),
+    [isSuperAdmin],
+  );
+
   const methods = useForm<ContractorFormValues>({
-    resolver: zodResolver(contractorSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
   });
 
@@ -166,7 +171,7 @@ export function useContractorForm({
     if (isSuperAdmin && !values.project_id) {
       setError("project_id", {
         type: "manual",
-        message: t("selectProject"),
+        message: "projectRequired",
       });
       return;
     }
@@ -180,8 +185,8 @@ export function useContractorForm({
       await onSubmit(payload);
       reset(DEFAULT_VALUES);
       onClose();
-    } catch (error) {
-      console.error("Failed to submit contractor form:", error);
+    } catch {
+      // Error notification handled globally by baseApi
     } finally {
       setLoading(false);
     }

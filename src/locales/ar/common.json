@@ -24,7 +24,7 @@
   "deletedSuccessfully": "تم الحذف بنجاح",
   "createdSuccessfully": "تم الإنشاء بنجاح",
   "updatedSuccessfully": "تم التحديث بنجاح",
-  "home": "الصفحه الرئيسية",
+  "home": "الصفحة الرئيسية",
   "external": "خارجي",
   "permissions": "الصلاحيات",
   "users": "المستخدمين",
@@ -37,5 +37,8 @@
   "noDataAvailable": "لا توجد بيانات متاحة",
   "accessDeniedTitle": "403 - غير مصرح بالوصول",
   "accessDeniedMessage": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
-  "unableToLoadPermissions": "تعذر تحميل الصلاحيات."
+  "unableToLoadPermissions": "تعذر تحميل الصلاحيات.",
+  "open": "فتح",
+  "close": "إغلاق",
+  "clear": "مسح"
 }

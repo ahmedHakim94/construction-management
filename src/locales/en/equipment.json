@@ -1,7 +1,7 @@
 {
   "equipment": "Equipment",
   "equipmentDescription": "Track equipment availability and maintenance.",
-  "searchEquipment": "Search contractor, type, model, plate, number, notes",
+  "searchEquipment": "Search contractor, type, model, plate",
   "addEquipment": "Add Equipment",
   "editEquipment": "Edit Equipment",
   "deleteEquipment": "Delete Equipment",
@@ -22,5 +22,12 @@
   "arabicName": "Arabic Name",
   "englishName": "English Name",
   "equipmentTypeName": "Equipment Type Name",
-  "name":"Name"
+  "name":"Name",
+  "contractorRequired": "Contractor is required",
+  "equipmentTypeRequired": "Equipment type is required",
+  "hourRateMustBePositive": "Hour rate must be greater than 0",
+  "unlinkEquipment": "Unlink Equipment",
+  "confirmUnlinkEquipment": "Are you sure you want to unlink equipment",
+  "equipmentNotLinked": "Not linked to a project",
+  "failedToLinkEquipment": "Failed to link equipment"
 }

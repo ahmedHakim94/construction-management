@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import PersonAddAlt1Outlined from "@mui/icons-material/PersonAddAlt1Outlined";
 import LinkOutlined from "@mui/icons-material/LinkOutlined";
@@ -30,15 +30,18 @@ import { AppConfirmDialog } from "@/components/ui/AppConfirmDialog";
 const LIMIT = 10;
 
 export function ContractorsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const { hasPermission } = usePermissions();
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const [selectedContractor, setSelectedContractor] = useState<
     Contractor | undefined
   >();
+  const [unlinkTarget, setUnlinkTarget] = useState<Contractor | undefined>();
 
   const [mode, setMode] = useState<"create" | "edit">("create");
 
@@ -46,10 +49,22 @@ export function ContractorsPage() {
   const unlinkDialog = useDialog();
   const linkDialog = useDialog();
 
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === debouncedSearch) return;
+
+    const timer = setTimeout(() => {
+      setDebouncedSearch(trimmed);
+      setPage(1);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [search, debouncedSearch]);
+
   const { data, isLoading, isFetching } = useGetContractorsQuery({
     page,
     limit: LIMIT,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
   });
 
   const [createContractor] = useCreateContractorMutation();
@@ -60,7 +75,6 @@ export function ContractorsPage() {
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
-    setPage(1);
   };
 
   const handleOpenCreate = () => {
@@ -99,7 +113,6 @@ export function ContractorsPage() {
 
   const handleCloseStatusDialog = () => {
     statusDialog.closeDialog();
-    setStatusContractor(undefined);
   };
 
   const handleChangeStatus = async () => {
@@ -115,37 +128,29 @@ export function ContractorsPage() {
       }).unwrap();
 
       handleCloseStatusDialog();
-    } catch (error) {
-      console.error("Failed to change contractor status:", error);
+    } catch {
+      // Error notification handled globally by baseApi
     }
   };
 
   const handleSubmit = async (values: ContractorFormValues) => {
-    try {
-      if (mode === "edit" && selectedContractor) {
-        await updateContractor({
-          id: selectedContractor.id,
-          data: values,
-        }).unwrap();
-      } else {
-        await createContractor(values).unwrap();
-      }
-
-      // handleCloseDialog();
-    } catch (error) {
-      console.error(error);
-      throw error;
+    if (mode === "edit" && selectedContractor) {
+      await updateContractor({
+        id: selectedContractor.id,
+        data: values,
+      }).unwrap();
+    } else {
+      await createContractor(values).unwrap();
     }
   };
 
   const handleOpenUnlink = (contractor: Contractor) => {
-    setSelectedContractor(contractor);
+    setUnlinkTarget(contractor);
     unlinkDialog.openDialog();
   };
 
   const handleCloseUnlink = () => {
     unlinkDialog.closeDialog();
-    setSelectedContractor(undefined);
   };
 
   const handleUnlinkSuccess = () => {
@@ -239,7 +244,10 @@ export function ContractorsPage() {
                 ? "confirmDeactivateContractor"
                 : "confirmActivateContractor",
             )}
-            <strong>{` ${statusContractor?.name}؟`}</strong>
+            {statusContractor?.name ? (
+              <strong>{` ${statusContractor.name}`}</strong>
+            ) : null}
+            {isArabic ? "؟" : "?"}
           </>
         }
         confirmText={t("confirm")}
@@ -263,7 +271,7 @@ export function ContractorsPage() {
 
       <UnlinkContractorDialog
         open={unlinkDialog.open}
-        contractor={selectedContractor}
+        contractor={unlinkTarget}
         onClose={handleCloseUnlink}
         onSuccess={handleUnlinkSuccess}
       />
