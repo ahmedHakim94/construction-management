@@ -52,7 +52,7 @@ export function PaymentDetailsDialog({
   const statusMeta = statusColorMap[summary.status] ?? statusColorMap.UNPAID;
 
   return (
-    <AppDialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <AppDialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
       <DialogTitle>
         <Box
           sx={{
@@ -61,7 +61,7 @@ export function PaymentDetailsDialog({
             justifyContent: "space-between",
           }}
         >
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          <Typography component="span" variant="h6" sx={{ fontWeight: 600 }}>
             {t("paymentDetails")}
           </Typography>
           <Chip

@@ -10,8 +10,11 @@ import {
 } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import dayjs from "dayjs";
 import { AppButton, AppDialog } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker";
 import type { RecordPaymentFormValues } from "../types";
+import { formatAmount } from "../utils";
 
 interface RecordPaymentDialogProps {
   open: boolean;
@@ -21,6 +24,13 @@ interface RecordPaymentDialogProps {
   loading?: boolean;
   onClose: () => void;
   onSubmit: (values: RecordPaymentFormValues) => Promise<void>;
+}
+
+interface RecordPaymentFormState extends Omit<
+  RecordPaymentFormValues,
+  "amount"
+> {
+  amount: string;
 }
 
 const today = () => {
@@ -45,9 +55,9 @@ export function RecordPaymentDialog({
     reset,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<RecordPaymentFormValues>({
+  } = useForm<RecordPaymentFormState>({
     defaultValues: {
-      amount: 0,
+      amount: "",
       paymentDate: today(),
       paymentMethod: "CASH",
       referenceNumber: "",
@@ -58,7 +68,7 @@ export function RecordPaymentDialog({
   useEffect(() => {
     if (open)
       reset({
-        amount: 0,
+        amount: "",
         paymentDate: today(),
         paymentMethod: "CASH",
         referenceNumber: "",
@@ -69,6 +79,12 @@ export function RecordPaymentDialog({
   const method = watch("paymentMethod");
   const busy = loading || isSubmitting;
 
+  const handleFormSubmit = (values: RecordPaymentFormState) =>
+    onSubmit({
+      ...values,
+      amount: Number(values.amount),
+    });
+
   return (
     <AppDialog
       open={open}
@@ -77,7 +93,7 @@ export function RecordPaymentDialog({
       fullWidth
     >
       <DialogTitle>{t("recordPayment")}</DialogTitle>
-      <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <Box component="form" onSubmit={handleSubmit(handleFormSubmit)} noValidate>
         <DialogContent dividers>
           <Box
             sx={{
@@ -96,11 +112,7 @@ export function RecordPaymentDialog({
                 <Typography variant="caption" color="text.secondary">
                   {label}
                 </Typography>
-                <Typography fontWeight={600}>
-                  {Number(value).toLocaleString(undefined, {
-                    maximumFractionDigits: 2,
-                  })}
-                </Typography>
+                <Typography fontWeight={600}>{formatAmount(value)}</Typography>
               </Box>
             ))}
           </Box>
@@ -117,17 +129,11 @@ export function RecordPaymentDialog({
               render={({ field }) => (
                 <TextField
                   {...field}
+                  placeholder="0"
                   fullWidth
                   type="number"
                   label={t("paymentAmount")}
                   inputProps={{ min: 0.01, max: remainingAmount, step: 0.01 }}
-                  onChange={(event) =>
-                    field.onChange(
-                      event.target.value === ""
-                        ? 0
-                        : Number(event.target.value),
-                    )
-                  }
                   error={!!errors.amount}
                   helperText={errors.amount?.message}
                 />
@@ -138,12 +144,18 @@ export function RecordPaymentDialog({
               control={control}
               rules={{ required: t("required") }}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  type="date"
+                <AppDatePicker
                   label={t("date")}
-                  InputLabelProps={{ shrink: true }}
+                  value={field.value ? dayjs(field.value) : null}
+                  onChange={(value) =>
+                    field.onChange(
+                      value && value.isValid()
+                        ? value.format("YYYY-MM-DD")
+                        : "",
+                    )
+                  }
+                  format="DD/MM/YYYY"
+                  fullWidth
                   error={!!errors.paymentDate}
                   helperText={errors.paymentDate?.message}
                 />

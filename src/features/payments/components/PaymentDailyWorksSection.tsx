@@ -9,6 +9,7 @@ import {
   TableContainer,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import dayjs from "dayjs";
 import type { PaymentDetails } from "../types";
 import { formatAmount } from "../utils";
 
@@ -48,7 +49,7 @@ export function PaymentDailyWorksSection({ records, projectName }: Props) {
         {t("dailyWorkRecords")}
       </Typography>
       <TableContainer>
-        <Table size="small" sx={{ minWidth: 900 }}>
+        <Table size="small" sx={{ minWidth: 720 }}>
           <TableHead sx={{ bgcolor: "background.default" }}>
             <TableRow>
               {headings.map((heading) => (
@@ -64,8 +65,8 @@ export function PaymentDailyWorksSection({ records, projectName }: Props) {
           <TableBody>
             {records.map((record) => (
               <TableRow key={record.id}>
-                <TableCell>
-                  {new Date(record.start_datetime).toLocaleDateString()}
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {dayjs(record.start_datetime).format("YYYY-MM-DD")}
                 </TableCell>
                 <TableCell>{projectName}</TableCell>
                 <TableCell>

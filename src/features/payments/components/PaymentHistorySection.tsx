@@ -84,8 +84,17 @@ export function PaymentHistorySection({
         getExcelValue: (row) => row.referenceNumber ?? "-",
         getPdfValue: (row) => row.referenceNumber ?? "-",
       },
+      {
+        header: t("notes"),
+        key: "notes",
+        width: 24,
+        align: isRtl ? "right" : "left",
+        type: "string",
+        getExcelValue: (row) => row.notes || "-",
+        getPdfValue: (row) => row.notes || "-",
+      },
     ],
-    [t],
+    [t, isRtl],
   );
 
   const filterInfo = useMemo(() => {
@@ -211,6 +220,7 @@ export function PaymentHistorySection({
                 "paymentAmount",
                 "paymentMethod",
                 "transferReferenceNumber",
+                "notes",
               ].map((key) => (
                 <TableCell key={key} sx={{ fontWeight: 600 }}>
                   {t(key)}
@@ -229,11 +239,12 @@ export function PaymentHistorySection({
                   )}
                 </TableCell>
                 <TableCell>{transaction.referenceNumber ?? "-"}</TableCell>
+                <TableCell>{transaction.notes || "-"}</TableCell>
               </TableRow>
             ))}
             {transactions.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} align="center">
+                <TableCell colSpan={5} align="center">
                   {t("noPaymentsRecorded")}
                 </TableCell>
               </TableRow>

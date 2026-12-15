@@ -10,7 +10,9 @@ interface Props {
 export function PaymentSummarySection({ summary }: Props) {
   const { t } = useTranslation();
   const items = [
-    { label: t("totalAmount"), value: summary.grossAmount },
+    { label: t("grossAmount"), value: summary.grossAmount },
+    { label: t("totalDeductions"), value: summary.totalDeductions },
+    { label: t("netAmount"), value: summary.netAmount },
     { label: t("paidAmount"), value: summary.paidAmount },
     { label: t("remainingAmount"), value: summary.remainingAmount },
   ];
@@ -31,7 +33,11 @@ export function PaymentSummarySection({ summary }: Props) {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(3, 1fr)",
+            md: "repeat(5, 1fr)",
+          },
           gap: 2,
         }}
       >

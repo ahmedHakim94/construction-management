@@ -3,6 +3,7 @@ import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { AppCard, AppPageHeader } from "@/components/ui";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { useDialog } from "@/hooks/useDialog";
 import { PaymentTable } from "../components/PaymentTable";
 import { PaymentFilters } from "../components/PaymentFilters";
 import {
@@ -10,7 +11,7 @@ import {
   useRecordPaymentMutation,
 } from "../services/payment.api";
 import { usePaymentFilters } from "../hooks/usePaymentFilters";
-import { useGetProjectsQuery } from "@/features/settings/projects/services/projects.api";
+import { useGetAllProjectsQuery } from "@/features/settings/projects/services/projects.api";
 import type { PaymentSummary, RecordPaymentFormValues } from "../types";
 import { RecordPaymentDialog } from "../components/RecordPaymentDialog";
 import { PaymentDetailsDialog } from "../components/PaymentDetailsDialog";
@@ -30,11 +31,16 @@ export function PaymentPage() {
     null,
   );
 
+  const recordDialog = useDialog();
+  const detailsDialog = useDialog();
+  const { setOpen: setRecordDialogOpen } = recordDialog;
+  const { setOpen: setDetailsDialogOpen } = detailsDialog;
+
   const resetPage = useCallback(() => setPage(1), []);
 
   const { control, filters, resetFilters } = usePaymentFilters(resetPage);
 
-  const { data: projectsResponse } = useGetProjectsQuery();
+  const { data: projects } = useGetAllProjectsQuery();
 
   const {
     data: paymentsResponse,
@@ -53,6 +59,22 @@ export function PaymentPage() {
   const pagination = paymentsResponse?.pagination;
 
   // Record Payment
+
+  const handleOpenRecord = useCallback(
+    (payment: PaymentSummary) => {
+      setSelectedPayment(payment);
+      setRecordDialogOpen(true);
+    },
+    [setRecordDialogOpen],
+  );
+
+  const handleOpenDetails = useCallback(
+    (payment: PaymentSummary) => {
+      setSelectedDetails(payment);
+      setDetailsDialogOpen(true);
+    },
+    [setDetailsDialogOpen],
+  );
 
   const handleRecordPayment = async (values: RecordPaymentFormValues) => {
     if (!selectedPayment) return;
@@ -73,16 +95,16 @@ export function PaymentPage() {
         notes: values.notes,
       }).unwrap();
 
-      setSelectedPayment(null);
-    } catch (error) {
-      console.error("Failed to record payment:", error);
+      recordDialog.closeDialog();
+    } catch {
+      // Error notification handled globally by baseApi
     }
   };
 
   // Filter Options
   const projectOptions = [
     { value: "", label: t("allProjects") },
-    ...(projectsResponse?.data ?? []).map((project) => ({
+    ...(projects ?? []).map((project) => ({
       value: project.id,
       label: project.name,
     })),
@@ -158,32 +180,30 @@ export function PaymentPage() {
                   }
                 : undefined
             }
-            onView={setSelectedDetails}
-            onEdit={setSelectedPayment}
+            onView={handleOpenDetails}
+            onEdit={handleOpenRecord}
           />
         </AppCard>
 
         <RecordPaymentDialog
-          open={!!selectedPayment}
+          open={recordDialog.open}
           netAmount={Number(currentPayment?.netAmount ?? 0)}
           paidAmount={Number(currentPayment?.paidAmount ?? 0)}
           remainingAmount={Number(currentPayment?.remainingAmount ?? 0)}
           loading={isRecording}
           onClose={() => {
             if (!isRecording) {
-              setSelectedPayment(null);
+              recordDialog.closeDialog();
             }
           }}
           onSubmit={handleRecordPayment}
         />
 
         <PaymentDetailsDialog
-          open={!!selectedDetails}
+          open={detailsDialog.open}
           payment={selectedDetails}
-          onClose={() => setSelectedDetails(null)}
-          onRecordPayment={(payment) => {
-            setSelectedPayment(payment);
-          }}
+          onClose={detailsDialog.closeDialog}
+          onRecordPayment={handleOpenRecord}
         />
       </Box>
     </PageContainer>

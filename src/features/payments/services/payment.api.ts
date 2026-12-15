@@ -62,7 +62,7 @@ export const paymentApi = baseApi.injectEndpoints({
         method: "POST",
         body: payload,
       }),
-      invalidatesTags: ["Payments"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Payments"]),
     }),
 
     getPaymentDetails: builder.query<PaymentDetails, PaymentDetailsParams>({

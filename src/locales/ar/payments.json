@@ -73,6 +73,7 @@
   "viewDetails": "عرض التفاصيل",
   "totalAmount": "المبلغ الإجمالي",
   "errorLoadingData": "حدث خطأ أثناء تحميل البيانات.",
-  "paymentAmountRange": "يجب أن يكون المبلغ أكبر من 0 ولا يتجاوز {{max}}"
+  "paymentAmountRange": "يجب أن يكون المبلغ أكبر من 0 ولا يتجاوز {{max}}",
+  "notes": "ملاحظات"
 }
 
