@@ -27,16 +27,19 @@ import type { CreateDailyWorkPayload } from "../types";
 import { usePermissions } from "@/features/auth/hooks/usePermissions";
 
 export function DailyWorkPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const { hasPermission } = usePermissions();
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
+  const [queryDate, setQueryDate] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
 
   const [mode, setMode] = useState<"create" | "edit">("create");
   const [selectedRecord, setSelectedRecord] = useState<DailyWorkRow>();
+  const [deleteTarget, setDeleteTarget] = useState<DailyWorkRow>();
 
   const dialog = useDialog();
   const deleteDialog = useDialog();
@@ -44,12 +47,40 @@ export function DailyWorkPage() {
   const limit = 10;
 
   useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === debouncedSearch) return;
+
     const timer = setTimeout(() => {
-      setDebouncedSearch(search.trim());
-    }, 400);
+      setDebouncedSearch(trimmed);
+      setPage(1);
+    }, 350);
 
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
+
+  useEffect(() => {
+    if (selectedDate === null) {
+      if (queryDate !== undefined) {
+        setQueryDate(undefined);
+        setPage(1);
+      }
+      return;
+    }
+
+    if (!selectedDate.isValid()) return;
+    const year = selectedDate.year();
+    if (year < 1900 || year > 2100) return;
+
+    const formatted = selectedDate.format("YYYY-MM-DD");
+    if (formatted === queryDate) return;
+
+    const timer = setTimeout(() => {
+      setQueryDate(formatted);
+      setPage(1);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [selectedDate, queryDate]);
 
   const {
     data: dailyWorkData,
@@ -59,7 +90,7 @@ export function DailyWorkPage() {
     page,
     limit,
     search: debouncedSearch,
-    date: selectedDate?.format("YYYY-MM-DD"),
+    date: queryDate,
   });
 
   const [addWorkDaily] = useCreateDailyWorkMutation();
@@ -82,7 +113,7 @@ export function DailyWorkPage() {
   };
 
   const handleOpenDelete = (record: DailyWorkRow) => {
-    setSelectedRecord(record);
+    setDeleteTarget(record);
     deleteDialog.openDialog();
   };
 
@@ -93,42 +124,28 @@ export function DailyWorkPage() {
 
   const handleCloseDelete = () => {
     deleteDialog.closeDialog();
-    setSelectedRecord(undefined);
   };
 
   const handleSubmit = async (
     values: CreateDailyWorkPayload,
   ): Promise<void> => {
     if (mode === "create") {
-      try {
-        await addWorkDaily(values).unwrap();
-
-        handleCloseDialog();
-      } catch (error) {
-        console.error(error);
-        throw error;
-      }
+      await addWorkDaily(values).unwrap();
+      handleCloseDialog();
     } else {
       if (!selectedRecord) return;
-
-      try {
-        await updateWorkDaily({
-          id: selectedRecord.id,
-          payload: values,
-        }).unwrap();
-
-        handleCloseDialog();
-      } catch (error) {
-        console.error(error);
-        throw error;
-      }
+      await updateWorkDaily({
+        id: selectedRecord.id,
+        payload: values,
+      }).unwrap();
+      handleCloseDialog();
     }
   };
 
   const handleDelete = async () => {
-    if (!selectedRecord) return;
+    if (!deleteTarget) return;
     try {
-      await deleteWorkDaily(selectedRecord.id).unwrap();
+      await deleteWorkDaily(deleteTarget.id).unwrap();
       if ((dailyWorkData?.data?.length ?? 0) === 1 && page > 1) {
         setPage((prev) => Math.max(prev - 1, 1));
       }
@@ -141,12 +158,10 @@ export function DailyWorkPage() {
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
-    setPage(1);
   };
 
   const handleDateChange = (value: Dayjs | null) => {
     setSelectedDate(value);
-    setPage(1);
   };
 
   return (
@@ -179,6 +194,7 @@ export function DailyWorkPage() {
             value={selectedDate}
             onChange={handleDateChange}
             label={t("date")}
+            clearable
           />
         </AppFilters>
 
@@ -213,10 +229,16 @@ export function DailyWorkPage() {
 
       <AppConfirmDialog
         open={deleteDialog.open}
-        title={"هل انت متأكد ؟"}
+        title={t("deleteDailyWork")}
         message={
           <>
-            سيتم حذف هذا السجل نهائياً
+            {t("confirmDeleteDailyWork")}
+            {deleteTarget ? (
+              <strong>
+                {` ${[deleteTarget.contractorName, deleteTarget.date ?? deleteTarget.startDatetime?.slice(0, 10)].filter(Boolean).join(" - ")}`}
+              </strong>
+            ) : null}
+            {isArabic ? "؟" : "?"}
           </>
         }
         confirmText={t("delete")}

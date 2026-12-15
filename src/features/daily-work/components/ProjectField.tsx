@@ -1,5 +1,5 @@
 import { AppSelect } from "@/components/ui";
-import { useGetProjectsQuery } from "@/features/settings/projects/services/projects.api";
+import { useGetAllProjectsQuery } from "@/features/settings/projects/services/projects.api";
 import { useMemo } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -17,11 +17,11 @@ function ProjectField({
     data: projects,
     isLoading,
     isFetching,
-  } = useGetProjectsQuery(undefined, { skip: !open });
+  } = useGetAllProjectsQuery(undefined, { skip: !open });
 
   const projectOptions = useMemo(
     () =>
-      projects?.data.map((item) => ({
+      projects?.map((item) => ({
         value: item.id,
         label: item.name,
       })) ?? [],

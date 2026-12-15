@@ -1,7 +1,31 @@
+import "dayjs/locale/ar-sa";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import type { PickersLocaleText } from "@mui/x-date-pickers/locales";
 import type { Dayjs } from "dayjs";
+import { useTranslation } from "react-i18next";
+
+const AR_PICKERS_LOCALE_TEXT: Partial<PickersLocaleText> = {
+  previousMonth: "الشهر السابق",
+  nextMonth: "الشهر التالي",
+  openPreviousView: "فتح العرض السابق",
+  openNextView: "فتح العرض التالي",
+  cancelButtonLabel: "إلغاء",
+  clearButtonLabel: "مسح",
+  okButtonLabel: "موافق",
+  todayButtonLabel: "اليوم",
+  datePickerToolbarTitle: "اختر التاريخ",
+  openDatePickerDialogue: (formattedDate) =>
+    formattedDate
+      ? `اختر التاريخ، التاريخ المحدد هو ${formattedDate}`
+      : "اختر التاريخ",
+  fieldYearPlaceholder: () => "سنة",
+  fieldMonthPlaceholder: () => "شهر",
+  fieldDayPlaceholder: () => "يوم",
+  calendarWeekNumberHeaderLabel: "رقم الأسبوع",
+  calendarWeekNumberAriaLabelText: (weekNumber) => `الأسبوع ${weekNumber}`,
+};
 
 interface AppDatePickerProps {
   label?: string;
@@ -12,6 +36,7 @@ interface AppDatePickerProps {
   error?: boolean;
   helperText?: string;
   fullWidth?: boolean;
+  clearable?: boolean;
 }
 
 export function AppDatePicker({
@@ -23,9 +48,17 @@ export function AppDatePicker({
   error,
   helperText,
   fullWidth = false,
+  clearable = false,
 }: AppDatePickerProps) {
+  const { i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
+
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
+    <LocalizationProvider
+      dateAdapter={AdapterDayjs}
+      adapterLocale={isArabic ? "ar-sa" : "en"}
+      localeText={isArabic ? AR_PICKERS_LOCALE_TEXT : undefined}
+    >
       <DatePicker
         label={label}
         value={value}
@@ -33,6 +66,9 @@ export function AppDatePicker({
         disabled={disabled}
         format={format}
         slotProps={{
+          field: {
+            clearable,
+          },
           textField: {
             size: "small",
             error,

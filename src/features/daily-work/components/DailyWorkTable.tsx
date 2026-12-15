@@ -48,30 +48,49 @@ export function DailyWorkTable({
       {
         field: "date",
         headerName: t("date"),
-        flex: 1,
-        minWidth: 140,
+        flex: 0.9,
+        minWidth: 105,
       },
       {
         field: "projectName",
         headerName: t("project"),
-        flex: 1.4,
-        minWidth: 180,
+        flex: 1.2,
+        minWidth: 130,
       },
       {
         field: "contractorName",
         headerName: t("contractor"),
         flex: 1.4,
-        minWidth: 180,
+        minWidth: 165,
         renderCell: ({ row }: { row: DailyWorkRow }) => (
-          <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-            <span>{row.contractorName}</span>
-            {row?.isExternal == 1 && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.75,
+              width: "100%",
+              minWidth: 0,
+            }}
+          >
+            <Box
+              component="span"
+              sx={{
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                minWidth: 0,
+              }}
+            >
+              {row.contractorName}
+            </Box>
+            {Boolean(Number(row?.isExternal)) && (
               <Chip
                 label={t("external")}
                 size="small"
                 variant="outlined"
                 color="secondary"
                 sx={{
+                  flexShrink: 0,
                   height: 20,
                   fontSize: "0.7rem",
                   fontWeight: 500,
@@ -86,62 +105,62 @@ export function DailyWorkTable({
       {
         field: `equipmentTypeName || temporaryEquipmentName`,
         headerName: t("equipment"),
-        flex: 1.4,
-        minWidth: 180,
+        flex: 1.2,
+        minWidth: 125,
         valueGetter: (_, row) =>
           row.equipmentTypeName || row.temporaryEquipmentName || "-",
       },
       {
         field: "taskName",
         headerName: t("task"),
-        flex: 1.2,
-        minWidth: 160,
+        flex: 1,
+        minWidth: 110,
       },
       {
         field: "workingHours",
         headerName: t("workingHours"),
         flex: 1,
-        minWidth: 120,
+        minWidth: 115,
         renderCell: ({ row }: { row: DailyWorkList }) =>
           formatWorkingDuration(row.workingMinutes),
       },
       {
         field: "fuelConsumption",
         headerName: t("fuelConsumption"),
-        flex: 1,
-        minWidth: 120,
+        flex: 0.8,
+        minWidth: 85,
       },
       {
         field: "hourRate",
         headerName: t("hourRate"),
-        flex: 1,
-        minWidth: 120,
+        flex: 0.8,
+        minWidth: 85,
       },
       {
         field: "cost",
         headerName: t("cost"),
-        flex: 1,
-        minWidth: 120,
+        flex: 0.8,
+        minWidth: 85,
       },
       {
         field: "deduction",
         headerName: t("deduction"),
-        flex: 1,
-        minWidth: 120,
+        flex: 0.8,
+        minWidth: 80,
       },
       {
         field: "netAmount",
         headerName: t("netAmount"),
-        flex: 1,
-        minWidth: 130,
+        flex: 0.8,
+        minWidth: 85,
         renderCell: ({ row }: { row: DailyWorkList }) =>
-          Number(row.cost ?? 0) - Number(row.deduction ?? 0),
+          Number((Number(row.cost ?? 0) - Number(row.deduction ?? 0)).toFixed(2)),
       },
       {
         field: "notes",
         headerName: t("notes"),
-        flex: 1.6,
-        minWidth: 180,
+        flex: 1.2,
+        minWidth: 120,
       },
       ...(hasActions
         ? [
@@ -150,8 +169,8 @@ export function DailyWorkTable({
               headerName: t("actions"),
               sortable: false,
               filterable: false,
-              flex: 0.8,
-              minWidth: 110,
+              flex: 0.75,
+              minWidth: 92,
               renderCell: ({ row }: { row: DailyWorkRow }) => (
                 <AppActions
                   onEdit={canEdit ? () => onEdit(row) : undefined}

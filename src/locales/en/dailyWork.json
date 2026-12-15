@@ -42,6 +42,11 @@
   "taskRequired": "Task is required",
   "startTimeRequired": "Start time is required",
   "endTimeRequired": "End time is required",
-  "hourRateRequired": "Hour rate must be greater than 0"
+  "hourRateRequired": "Hour rate must be greater than 0",
+  "endTimeCannotEqualStartTime": "End time cannot equal start time",
+  "deductionExceedsCost": "Deduction cannot exceed cost",
+  "deductionMustBeNonNegative": "Deduction must be 0 or greater",
+  "fuelMustBeNonNegative": "Fuel consumption must be 0 or greater",
+  "confirmDeleteDailyWork": "Are you sure you want to delete the daily work record"
 }
 

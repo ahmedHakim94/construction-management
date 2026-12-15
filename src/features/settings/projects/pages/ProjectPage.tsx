@@ -20,7 +20,8 @@ import { usePermissions } from "@/features/auth/hooks/usePermissions";
 const LIMIT = 3;
 
 export function ProjectPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const [page, setPage] = useState(1);
   const [selectedProject, setSelectedProject] = useState<Project | undefined>();
   const [mode, setMode] = useState<"create" | "edit">("create");
@@ -72,22 +73,22 @@ export function ProjectPage() {
   };
 
   const handleDelete = async () => {
+    if (!selectedProject) {
+      deleteDialog.closeDialog();
+      return;
+    }
+
     setDeleteLoading(true);
 
     try {
-      if (!selectedProject) {
-        return;
-      }
-
       await deleteProject(selectedProject.id).unwrap();
       if (projects.length === 1 && page > 1) {
         setPage((prev) => Math.max(prev - 1, 1));
       }
-      deleteDialog.closeDialog();
-      setSelectedProject(undefined);
     } catch {
       // error handled globally
     } finally {
+      deleteDialog.closeDialog();
       setDeleteLoading(false);
     }
   };
@@ -156,7 +157,7 @@ export function ProjectPage() {
             {selectedProject?.name ? (
               <strong>{` ${selectedProject.name}`}</strong>
             ) : null}
-            {"؟"}
+            {isArabic ? "؟" : "?"}
           </>
         }
         confirmText={t("delete")}

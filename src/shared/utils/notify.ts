@@ -19,6 +19,7 @@ export const notify = {
   error(message: string, options?: ToastOptions) {
     toast.error(message, {
       ...defaultOptions,
+      autoClose: 5000,
       ...options,
     });
   },

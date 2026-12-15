@@ -74,6 +74,7 @@ export interface CreateDailyWorkPayload {
 
 export interface DailyWorkList {
   id: number;
+  date?: string;
   projectId: number;
   projectName: string;
   contractorId: number;

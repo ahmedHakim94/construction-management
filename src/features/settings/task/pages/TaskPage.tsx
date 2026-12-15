@@ -20,7 +20,8 @@ import { usePermissions } from "@/features/auth/hooks/usePermissions";
 const LIMIT = 10;
 
 export function TaskPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === "ar";
   const { hasPermission } = usePermissions();
   const [page, setPage] = useState(1);
   const [selectedTask, setSelectedTask] = useState<Task | undefined>();
@@ -76,21 +77,22 @@ export function TaskPage() {
   };
 
   const handleDelete = async () => {
+    if (!selectedTask) {
+      deleteDialog.closeDialog();
+      return;
+    }
+
     setDeleteLoading(true);
 
     try {
-      if (!selectedTask) {
-        return;
-      }
       await deleteTask(selectedTask.id).unwrap();
       if (tasks.length === 1 && page > 1) {
         setPage((prev) => Math.max(prev - 1, 1));
       }
-      deleteDialog.closeDialog();
-      setSelectedTask(undefined);
     } catch {
       // error handled globally
     } finally {
+      deleteDialog.closeDialog();
       setDeleteLoading(false);
     }
   };
@@ -157,7 +159,7 @@ export function TaskPage() {
             {selectedTask?.name ? (
               <strong>{` ${selectedTask.name}`}</strong>
             ) : null}
-            {"؟"}
+            {isArabic ? "؟" : "?"}
           </>
         }
         confirmText={t("delete")}

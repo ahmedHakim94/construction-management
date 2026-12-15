@@ -42,6 +42,11 @@
   "taskRequired": "المهمة مطلوبة",
   "startTimeRequired": "وقت البدء مطلوب",
   "endTimeRequired": "وقت الانتهاء مطلوب",
-  "hourRateRequired": "سعر الساعة يجب أن يكون أكبر من 0"
+  "hourRateRequired": "سعر الساعة يجب أن يكون أكبر من 0",
+  "endTimeCannotEqualStartTime": "وقت الانتهاء لا يمكن أن يساوي وقت البدء",
+  "deductionExceedsCost": "الخصم لا يمكن أن يتجاوز التكلفة",
+  "deductionMustBeNonNegative": "الخصم يجب أن يكون 0 أو أكبر",
+  "fuelMustBeNonNegative": "استهلاك الوقود يجب أن يكون 0 أو أكبر",
+  "confirmDeleteDailyWork": "هل أنت متأكد من حذف سجل العمل اليومي"
 }
 

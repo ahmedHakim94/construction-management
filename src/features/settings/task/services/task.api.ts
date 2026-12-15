@@ -71,7 +71,7 @@ export const taskApi = baseApi.injectEndpoints({
 
       transformResponse: (response: TaskResponse) => response.data,
 
-      invalidatesTags: ["Tasks"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Tasks"]),
     }),
 
     // UPDATE
@@ -86,7 +86,7 @@ export const taskApi = baseApi.injectEndpoints({
 
       transformResponse: (response: TaskResponse) => response.data,
 
-      invalidatesTags: ["Tasks"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Tasks"]),
     }),
 
     // DELETE
@@ -96,7 +96,7 @@ export const taskApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
 
-      invalidatesTags: ["Tasks"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Tasks"]),
     }),
 
     //get all

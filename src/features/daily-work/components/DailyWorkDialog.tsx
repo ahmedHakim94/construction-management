@@ -3,7 +3,7 @@ import { DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { AppButton, AppDialog, DialogLoadingOverlay } from "@/components/ui";
 import { useInitialEditLoading } from "@/hooks/useInitialEditLoading";
-import { useGetProjectsQuery } from "@/features/settings/projects/services/projects.api";
+import { useGetAllProjectsQuery } from "@/features/settings/projects/services/projects.api";
 import { useGetAllTasksQuery } from "@/features/settings/task/services/task.api";
 import {
   useGetAllContractorsQuery,
@@ -78,7 +78,7 @@ export function DailyWorkDialog({
       : 0;
 
   // Subscribe to the same RTK Query cache keys in Edit mode (deduplicated — zero extra requests)
-  const projectsQuery = useGetProjectsQuery(undefined, {
+  const projectsQuery = useGetAllProjectsQuery(undefined, {
     skip: !open || !isEdit,
   });
   const tasksQuery = useGetAllTasksQuery(undefined, {

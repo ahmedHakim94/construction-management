@@ -42,7 +42,7 @@ export const projectApi = baseApi.injectEndpoints({
 
       transformResponse: (response: ProjectResponse) => response.data,
 
-      invalidatesTags: ["Projects"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Projects"]),
     }),
 
     // UPDATE
@@ -61,7 +61,7 @@ export const projectApi = baseApi.injectEndpoints({
 
       transformResponse: (response: ProjectResponse) => response.data,
 
-      invalidatesTags: ["Projects"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Projects"]),
     }),
 
     // DELETE
@@ -71,7 +71,7 @@ export const projectApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
 
-      invalidatesTags: ["Projects"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Projects"]),
     }),
 
     getAllProjects: builder.query<Project[], void>({

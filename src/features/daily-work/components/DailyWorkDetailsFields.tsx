@@ -184,7 +184,12 @@ export function DailyWorkDetailsFields({
               step: 0.01,
             }}
             {...field}
-            onChange={(event) => field.onChange(Number(event.target.value))}
+            value={isExternal && field.value === 0 ? "" : field.value}
+            placeholder={isExternal ? "0" : undefined}
+            onChange={(event) => {
+              const raw = event.target.value;
+              field.onChange(raw === "" ? 0 : Number(raw));
+            }}
             error={Boolean(fieldState.error)}
             helperText={fieldState.error?.message ? t(fieldState.error.message) : undefined}
             InputProps={{
@@ -224,7 +229,12 @@ export function DailyWorkDetailsFields({
               step: 0.01,
             }}
             {...field}
-            onChange={(event) => field.onChange(Number(event.target.value))}
+            value={field.value === 0 ? "" : field.value}
+            placeholder="0"
+            onChange={(event) => {
+              const raw = event.target.value;
+              field.onChange(raw === "" ? 0 : Number(raw));
+            }}
             error={Boolean(fieldState.error)}
             helperText={fieldState.error?.message ? t(fieldState.error.message) : undefined}
           />
@@ -254,7 +264,12 @@ export function DailyWorkDetailsFields({
               step: 0.1,
             }}
             {...field}
-            onChange={(event) => field.onChange(Number(event.target.value))}
+            value={field.value === 0 ? "" : field.value}
+            placeholder="0"
+            onChange={(event) => {
+              const raw = event.target.value;
+              field.onChange(raw === "" ? 0 : Number(raw));
+            }}
             error={Boolean(fieldState.error)}
             helperText={fieldState.error?.message ? t(fieldState.error.message) : undefined}
           />

@@ -76,9 +76,11 @@ export function useDailyWorkForm({
     const start = toMinutes(startTime);
     const end = toMinutes(endTime);
 
-    if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end === start) {
+      return 0;
+    }
 
-    return end <= start ? end + 1440 - start : end - start;
+    return end < start ? end + 1440 - start : end - start;
   }, [startTime, endTime]);
 
   const workingDuration = useMemo(() => {
@@ -157,7 +159,7 @@ export function useDailyWorkForm({
 
     const startDatetime = `${date} ${startTime}:00`;
 
-    const endDate = dayjs(date).add(endTime <= startTime ? 1 : 0, "day");
+    const endDate = dayjs(date).add(endTime < startTime ? 1 : 0, "day");
 
     const endDatetime = `${endDate.format("YYYY-MM-DD")} ${endTime}:00`;
 
@@ -183,8 +185,8 @@ export function useDailyWorkForm({
 
     try {
       await onSubmit(payload);
-    } catch (error) {
-      console.error("Failed to submit daily work:", error);
+    } catch {
+      // Error notification handled globally by baseApi
     } finally {
       setLoading(false);
     }

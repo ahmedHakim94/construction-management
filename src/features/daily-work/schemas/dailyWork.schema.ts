@@ -12,10 +12,10 @@ export const dailyWorkSchema = z
     startTime: z.string().min(1, "startTimeRequired"),
     endTime: z.string().min(1, "endTimeRequired"),
     hourRate: z.number().min(0),
-    fuelConsumption: z.number().min(0),
+    fuelConsumption: z.number().min(0, "fuelMustBeNonNegative"),
     taskId: z.union([z.number(), z.literal("")]),
     cost: z.number().min(0),
-    deduction: z.number().min(0),
+    deduction: z.number().min(0, "deductionMustBeNonNegative"),
     deductionReason: z.string().optional(),
     notes: z.string().optional(),
   })
@@ -61,6 +61,26 @@ export const dailyWorkSchema = z
     } else {
       addRequiredError("contractorId", "contractorRequired");
       addRequiredError("equipmentId", "equipmentRequired");
+    }
+
+    if (
+      values.startTime &&
+      values.endTime &&
+      values.startTime === values.endTime
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endTime"],
+        message: "endTimeCannotEqualStartTime",
+      });
+    }
+
+    if (values.deduction > values.cost) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["deduction"],
+        message: "deductionExceedsCost",
+      });
     }
   });
 

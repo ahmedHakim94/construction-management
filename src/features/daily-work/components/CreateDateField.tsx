@@ -15,7 +15,9 @@ function CreateDateField({ control }: { control: any }) {
           label={t("date")}
           value={field.value ? dayjs(field.value) : null}
           onChange={(value) =>
-            field.onChange(value ? value.format("YYYY-MM-DD") : "")
+            field.onChange(
+              value && value.isValid() ? value.format("YYYY-MM-DD") : "",
+            )
           }
           format="DD/MM/YYYY"
           disabled={false}

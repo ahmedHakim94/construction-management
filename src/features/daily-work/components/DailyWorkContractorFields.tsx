@@ -95,7 +95,10 @@ export function DailyWorkContractorFields({
     () =>
       equipments.map((item) => ({
         value: item.id,
-        label: `${item.equipmentTypeName}`,
+        label:
+          [item.equipmentTypeName, item.model, item.plateNumber]
+            .filter(Boolean)
+            .join(" - ") || `#${item.id}`,
       })),
     [equipments],
   );
@@ -136,8 +139,8 @@ export function DailyWorkContractorFields({
       setNewExternalName("");
       setNewExternalPhone("");
       setIsAddingExternal(false);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // Error notification handled globally by baseApi
     } finally {
       setCreatingExternal(false);
     }
