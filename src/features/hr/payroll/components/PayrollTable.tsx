@@ -19,6 +19,21 @@ const EMPLOYEE_CELL_SX = {
   py: 0.5,
 } as const;
 
+const PAYROLL_TABLE_SX = {
+  "& .MuiDataGrid-columnHeader": {
+    px: 1,
+  },
+  "& .MuiDataGrid-columnHeader .MuiDataGrid-columnHeaderTitle": {
+    whiteSpace: "normal",
+    lineHeight: 1.25,
+    overflow: "visible",
+    textOverflow: "clip",
+  },
+  "& .MuiDataGrid-cell": {
+    px: 1,
+  },
+} as const;
+
 interface PayrollTableProps {
   rows: PayrollRecord[];
   loading?: boolean;
@@ -44,7 +59,7 @@ export const PayrollTable = memo(function PayrollTable({
         field: "employeeName",
         headerName: t("hr:employeeName"),
         flex: 1.4,
-        minWidth: 185,
+        minWidth: 145,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Box sx={EMPLOYEE_CELL_SX}>
             <Typography
@@ -65,8 +80,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "basicSalary",
         headerName: t("hr:basicSalary"),
-        flex: 0.9,
-        minWidth: 115,
+        flex: 0.85,
+        minWidth: 86,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Typography
             variant="body2"
@@ -85,8 +100,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "payableWorkingDays",
         headerName: t("hr:workingDays"),
-        flex: 0.8,
-        minWidth: 105,
+        flex: 0.75,
+        minWidth: 78,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Typography
             variant="body2"
@@ -105,8 +120,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "totalBonuses",
         headerName: t("hr:payrollBonuses"),
-        flex: 0.85,
-        minWidth: 105,
+        flex: 0.75,
+        minWidth: 76,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Typography
             variant="body2"
@@ -132,8 +147,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "totalDeductions",
         headerName: t("hr:payrollDeductions"),
-        flex: 0.85,
-        minWidth: 105,
+        flex: 0.75,
+        minWidth: 76,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Typography
             variant="body2"
@@ -159,8 +174,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "totalLoans",
         headerName: t("hr:loans"),
-        flex: 0.85,
-        minWidth: 105,
+        flex: 0.7,
+        minWidth: 72,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Typography
             variant="body2"
@@ -186,8 +201,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "netSalary",
         headerName: t("hr:netSalary"),
-        flex: 0.95,
-        minWidth: 120,
+        flex: 0.85,
+        minWidth: 88,
         renderCell: ({ row }: { row: PayrollRecord }) => (
           <Typography
             variant="body2"
@@ -207,8 +222,8 @@ export const PayrollTable = memo(function PayrollTable({
       {
         field: "status",
         headerName: t("common:status"),
-        flex: 0.85,
-        minWidth: 115,
+        flex: 0.8,
+        minWidth: 86,
         renderCell: ({ row }: { row: PayrollRecord }) => {
           if (row.isInactive) {
             return (
@@ -238,7 +253,7 @@ export const PayrollTable = memo(function PayrollTable({
         headerName: t("common:actions"),
         sortable: false,
         filterable: false,
-        width: 115,
+        width: 92,
         renderCell: ({ row }: { row: PayrollRecord }) => {
           const canMarkPaid =
             canManage &&
@@ -266,8 +281,10 @@ export const PayrollTable = memo(function PayrollTable({
       columns={columns}
       loading={loading}
       getRowHeight={() => "auto"}
+      disableColumnMenu
       showPagination
       emptyMessage={t("hr:noPayrollRecordsFound")}
+      sx={PAYROLL_TABLE_SX}
     />
   );
 });

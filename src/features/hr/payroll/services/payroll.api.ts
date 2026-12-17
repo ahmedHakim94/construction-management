@@ -155,10 +155,13 @@ export const payrollApi = baseApi.injectEndpoints({
         response: MarkPayrollPaidApiResponse,
       ): PayrollRecord => mapApiPayrollRecord(response.data),
 
-      invalidatesTags: (_result, _error, arg) => [
-        { type: "Payroll", id: `${arg.employeeId}_${arg.month}` },
-        "Payroll",
-      ],
+      invalidatesTags: (_result, error, arg) =>
+        error
+          ? []
+          : [
+              { type: "Payroll", id: `${arg.employeeId}_${arg.month}` },
+              "Payroll",
+            ],
     }),
   }),
 });

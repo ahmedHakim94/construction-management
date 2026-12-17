@@ -6,15 +6,20 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Box, CircularProgress, Typography, type Theme } from "@mui/material";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Typography,
+  type Theme,
+} from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AppCard, AppPageHeader, AppSelect } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker/AppDatePicker";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { AppConfirmDialog } from "@/components/ui/AppConfirmDialog";
 import { useAppSelector } from "@/app/store/hooks";
@@ -87,12 +92,13 @@ const LTR_NUM_SX = {
   fontVariantNumeric: "tabular-nums",
 } as const;
 
-const MONTH_PICKER_SLOT_PROPS = {
-  textField: {
-    size: "small" as const,
-    sx: { minWidth: { xs: "100%", sm: 200 } },
-  },
-};
+const MONTH_PICKER_SX = {
+  minWidth: { xs: "100%", sm: 195 },
+} as const;
+
+const RESET_BUTTON_SX = {
+  minHeight: 40,
+} as const;
 
 const getTotalSummarySx = (theme: Theme) => ({
   px: 2,
@@ -182,6 +188,16 @@ export function PayrollPage() {
     });
   }, []);
 
+  const hasFilters =
+    selectedMonth !== currentCairoMonth || selectedProjectFilter !== "";
+
+  const handleResetFilters = useCallback(() => {
+    startTransition(() => {
+      setSelectedMonthDate(dayjs(`${getCurrentCairoMonth()}-01`));
+      setSelectedProjectFilter("");
+    });
+  }, []);
+
   const handleOpenDetails = useCallback(
     (record: PayrollRecord) => {
       if (!isSuperAdmin) return;
@@ -246,17 +262,15 @@ export function PayrollPage() {
         <AppCard sx={CARD_SX}>
           <Box sx={TOOLBAR_SX}>
             <Box sx={FILTERS_GROUP_SX}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  label={t("hr:selectMonth")}
-                  views={["year", "month"]}
-                  openTo="month"
-                  format="YYYY-MM"
-                  value={selectedMonthDate}
-                  onChange={handleMonthChange}
-                  slotProps={MONTH_PICKER_SLOT_PROPS}
-                />
-              </LocalizationProvider>
+              <AppDatePicker
+                label={t("hr:selectMonth")}
+                views={["year", "month"]}
+                openTo="month"
+                format="YYYY-MM"
+                value={selectedMonthDate}
+                onChange={handleMonthChange}
+                sx={MONTH_PICKER_SX}
+              />
 
               {isSuperAdmin ? (
                 <Box sx={PROJECT_FILTER_SX}>
@@ -269,6 +283,17 @@ export function PayrollPage() {
                   />
                 </Box>
               ) : null}
+
+              <Button
+                variant="outlined"
+                color="inherit"
+                startIcon={<RestartAltIcon />}
+                onClick={handleResetFilters}
+                disabled={!hasFilters}
+                sx={RESET_BUTTON_SX}
+              >
+                {t("hr:resetFilters")}
+              </Button>
             </Box>
 
             <Box sx={getTotalSummarySx}>
