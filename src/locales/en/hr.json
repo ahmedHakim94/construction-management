@@ -87,7 +87,7 @@
   "transactionAmountInvalid": "Amount must be greater than 0",
   "transactionReasonRequired": "Reason is required",
   "transactionDateRequired": "Date is required",
-  "transactionDateOutOfRange": "Date must be within the current month and not in the future",
+  "transactionDateOutOfRange": "Transaction date cannot be in the future",
   "payroll": "Payroll",
   "payrollDescription": "Process and review employee payroll and salaries.",
   "workingDays": "Working Days",
@@ -132,5 +132,7 @@
   "loanAmountRequired": "Amount is required",
   "loanAmountInvalid": "Amount must be greater than 0",
   "loanDateRequired": "Date is required",
-  "loanDateFutureInvalid": "Loan date cannot be in the future"
+  "loanDateFutureInvalid": "Loan date cannot be in the future",
+  "allStatuses": "All Statuses",
+  "resetFilters": "Reset Filters"
 }

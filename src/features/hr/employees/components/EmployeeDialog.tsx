@@ -20,9 +20,6 @@ import LocationOnOutlined from "@mui/icons-material/LocationOnOutlined";
 import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,6 +33,7 @@ import {
   AppSelect,
   DialogLoadingOverlay,
 } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker/AppDatePicker";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { useInitialEditLoading } from "@/hooks/useInitialEditLoading";
 import { useGetAllProjectsQuery } from "@/features/settings/projects/services/projects.api";
@@ -52,18 +50,24 @@ interface EmployeeDialogProps {
   employee?: Employee;
   isSuperAdmin: boolean;
   submitting?: boolean;
+  serverPhoneError?: string;
+  onClearServerPhoneError?: () => void;
   onClose: () => void;
   onSubmit: (values: EmployeeFormValues) => Promise<void> | void;
 }
 
-const DEFAULT_VALUES: EmployeeFormValues = {
+interface EmployeeFormState extends Omit<EmployeeFormValues, "basicSalary"> {
+  basicSalary: string;
+}
+
+const DEFAULT_VALUES: EmployeeFormState = {
   name: "",
   phone: "",
   address: "",
   jobTitle: "",
   hireDate: "",
   projectIds: [],
-  basicSalary: 0,
+  basicSalary: "",
   status: "ACTIVE",
 };
 
@@ -236,6 +240,8 @@ export function EmployeeDialog({
   employee,
   isSuperAdmin,
   submitting = false,
+  serverPhoneError,
+  onClearServerPhoneError,
   onClose,
   onSubmit,
 }: EmployeeDialogProps) {
@@ -281,16 +287,24 @@ export function EmployeeDialog({
         projectIds: isSuperAdmin
           ? z.array(z.number()).min(1, t("hr:projectsRequired"))
           : z.array(z.number()),
-        basicSalary: z.coerce
-          .number({ message: t("hr:basicSalaryRequired") })
-          .min(0, t("hr:basicSalaryInvalid")),
+        basicSalary: z
+          .string()
+          .trim()
+          .min(1, t("hr:basicSalaryRequired"))
+          .refine(
+            (val) => {
+              const num = Number(val);
+              return Number.isFinite(num) && num >= 0;
+            },
+            { message: t("hr:basicSalaryInvalid") },
+          ),
         status: z.enum(["ACTIVE", "INACTIVE"]),
       }),
     [t, isSuperAdmin],
   );
 
-  const { control, handleSubmit, reset } = useForm<EmployeeFormValues>({
-    resolver: zodResolver(schema) as unknown as Resolver<EmployeeFormValues>,
+  const { control, handleSubmit, reset } = useForm<EmployeeFormState>({
+    resolver: zodResolver(schema) as unknown as Resolver<EmployeeFormState>,
     defaultValues: DEFAULT_VALUES,
   });
 
@@ -309,7 +323,8 @@ export function EmployeeDialog({
       jobTitle: employee.jobTitle ?? "",
       hireDate: employee.hireDate ?? "",
       projectIds: employee.projectIds,
-      basicSalary: employee.basicSalary,
+      basicSalary:
+        employee.basicSalary != null ? String(employee.basicSalary) : "",
       status: employee.status,
     });
   }, [open, mode, employee, reset]);
@@ -329,7 +344,7 @@ export function EmployeeDialog({
         ? t("hr:editEmployee")
         : t("hr:addEmployee");
 
-  const handleFormSubmit = async (values: EmployeeFormValues) => {
+  const handleFormSubmit = async (values: EmployeeFormState) => {
     if (isViewMode || submitting) return;
     await onSubmit({
       ...values,
@@ -661,8 +676,12 @@ export function EmployeeDialog({
                     {...field}
                     label={t("hr:employeePhone")}
                     required
-                    error={Boolean(fieldState.error)}
-                    helperText={fieldState.error?.message}
+                    error={Boolean(fieldState.error || serverPhoneError)}
+                    helperText={fieldState.error?.message || serverPhoneError}
+                    onChange={(event) => {
+                      if (serverPhoneError) onClearServerPhoneError?.();
+                      field.onChange(event);
+                    }}
                   />
                 )}
               />
@@ -708,17 +727,11 @@ export function EmployeeDialog({
                     <AppInput
                       {...field}
                       type="number"
+                      placeholder="0"
                       label={t("hr:basicSalary")}
                       required
                       error={Boolean(fieldState.error)}
                       helperText={fieldState.error?.message}
-                      onChange={(event) =>
-                        field.onChange(
-                          event.target.value === ""
-                            ? 0
-                            : Number(event.target.value),
-                        )
-                      }
                     />
                   )}
                 />
@@ -727,29 +740,22 @@ export function EmployeeDialog({
                   name="hireDate"
                   control={control}
                   render={({ field, fieldState }) => (
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                      <DatePicker
-                        label={t("hr:hireDate")}
-                        format="YYYY-MM-DD"
-                        value={field.value ? dayjs(field.value) : null}
-                        onChange={(value) =>
-                          field.onChange(
-                            value && value.isValid()
-                              ? value.format("YYYY-MM-DD")
-                              : "",
-                          )
-                        }
-                        slotProps={{
-                          field: { clearable: true },
-                          textField: {
-                            size: "small",
-                            fullWidth: true,
-                            error: Boolean(fieldState.error),
-                            helperText: fieldState.error?.message,
-                          },
-                        }}
-                      />
-                    </LocalizationProvider>
+                    <AppDatePicker
+                      label={t("hr:hireDate")}
+                      format="YYYY-MM-DD"
+                      value={field.value ? dayjs(field.value) : null}
+                      onChange={(value) =>
+                        field.onChange(
+                          value && value.isValid()
+                            ? value.format("YYYY-MM-DD")
+                            : "",
+                        )
+                      }
+                      clearable
+                      fullWidth
+                      error={Boolean(fieldState.error)}
+                      helperText={fieldState.error?.message}
+                    />
                   )}
                 />
               </Box>

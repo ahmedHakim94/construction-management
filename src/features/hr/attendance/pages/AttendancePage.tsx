@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import EventAvailableOutlined from "@mui/icons-material/EventAvailableOutlined";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
@@ -13,6 +11,7 @@ import {
   AppPageHeader,
   AppSelect,
 } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker/AppDatePicker";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { AppSearchInput } from "@/components/ui/AppSearchInput";
 import { useAppSelector } from "@/app/store/hooks";
@@ -35,6 +34,8 @@ import type {
 const PAGE_LIMIT = 10;
 const SEARCH_DEBOUNCE_MS = 300;
 const EMPTY_ROWS: EmployeeAttendanceSummary[] = [];
+const MONTH_PICKER_VIEWS = ["year", "month"] as const;
+const MONTH_PICKER_SX = { minWidth: { xs: "100%", sm: 190 } } as const;
 
 export function AttendancePage() {
   const { t } = useTranslation(["hr", "common"]);
@@ -69,6 +70,8 @@ export function AttendancePage() {
 
   const registerDialog = useDialog();
   const detailsDialog = useDialog();
+  const { setOpen: setRegisterDialogOpen } = registerDialog;
+  const { setOpen: setDetailsDialogOpen } = detailsDialog;
 
   useEffect(() => {
     return () => {
@@ -103,6 +106,25 @@ export function AttendancePage() {
 
   const handleProjectFilterChange = useCallback((value: string | number) => {
     setSelectedProjectFilter(value === "" ? "" : Number(value));
+    setPage(1);
+  }, []);
+
+  const currentMonth = dayjs().format("YYYY-MM");
+  const hasFilters = Boolean(
+    selectedMonth !== currentMonth ||
+      selectedProjectFilter !== "" ||
+      searchInput.trim(),
+  );
+
+  const handleResetFilters = useCallback(() => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    setSelectedMonthDate(dayjs());
+    setSelectedProjectFilter("");
+    setSearchInput("");
+    setDebouncedSearch("");
     setPage(1);
   }, []);
 
@@ -166,37 +188,35 @@ export function AttendancePage() {
     if (!canManage) return;
     setDialogMode("register");
     setSelectedEmployee(undefined);
-    registerDialog.openDialog();
-  }, [canManage, registerDialog.openDialog]);
+    setRegisterDialogOpen(true);
+  }, [canManage, setRegisterDialogOpen]);
 
   const handleOpenEdit = useCallback(
     (summary: EmployeeAttendanceSummary) => {
       if (!canManage) return;
       setDialogMode("edit");
       setSelectedEmployee(summary);
-      registerDialog.openDialog();
+      setRegisterDialogOpen(true);
     },
-    [canManage, registerDialog.openDialog],
+    [canManage, setRegisterDialogOpen],
   );
 
   const handleOpenDetails = useCallback(
     (summary: EmployeeAttendanceSummary) => {
       if (!canView) return;
       setDetailsEmployee(summary);
-      detailsDialog.openDialog();
+      setDetailsDialogOpen(true);
     },
-    [canView, detailsDialog.openDialog],
+    [canView, setDetailsDialogOpen],
   );
 
   const handleCloseRegisterDialog = useCallback(() => {
-    registerDialog.closeDialog();
-    setSelectedEmployee(undefined);
-  }, [registerDialog.closeDialog]);
+    setRegisterDialogOpen(false);
+  }, [setRegisterDialogOpen]);
 
   const handleCloseDetailsDialog = useCallback(() => {
-    detailsDialog.closeDialog();
-    setDetailsEmployee(undefined);
-  }, [detailsDialog.closeDialog]);
+    setDetailsDialogOpen(false);
+  }, [setDetailsDialogOpen]);
 
   const handleSaveAttendance = useCallback(
     async (payload: AttendanceSavePayload) => {
@@ -258,22 +278,15 @@ export function AttendancePage() {
               mb: 2,
             }}
           >
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label={t("hr:selectMonth")}
-                views={["year", "month"]}
-                openTo="month"
-                format="YYYY-MM"
-                value={selectedMonthDate}
-                onChange={handleMonthChange}
-                slotProps={{
-                  textField: {
-                    size: "small",
-                    sx: { minWidth: 190 },
-                  },
-                }}
-              />
-            </LocalizationProvider>
+            <AppDatePicker
+              label={t("hr:selectMonth")}
+              views={MONTH_PICKER_VIEWS}
+              openTo="month"
+              format="YYYY-MM"
+              value={selectedMonthDate}
+              onChange={handleMonthChange}
+              sx={MONTH_PICKER_SX}
+            />
 
             {isSuperAdmin ? (
               <Box sx={{ minWidth: 210 }}>
@@ -292,6 +305,17 @@ export function AttendancePage() {
               onChange={handleSearchChange}
               placeholder={t("hr:searchAttendance")}
             />
+
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<RestartAltIcon />}
+              onClick={handleResetFilters}
+              disabled={!hasFilters}
+              sx={{ minHeight: 40 }}
+            >
+              {t("hr:resetFilters")}
+            </Button>
           </Box>
 
           <AttendanceTable

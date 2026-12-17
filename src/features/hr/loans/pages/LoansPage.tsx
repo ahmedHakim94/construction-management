@@ -7,11 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import AddCircleOutline from "@mui/icons-material/AddCircleOutline";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import type { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
@@ -21,6 +19,7 @@ import {
   AppPageHeader,
   AppSelect,
 } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker/AppDatePicker";
 import { AppConfirmDialog } from "@/components/ui/AppConfirmDialog";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { useAppSelector } from "@/app/store/hooks";
@@ -79,13 +78,9 @@ const EMPLOYEE_FILTER_SX = {
   minWidth: { xs: "100%", sm: 230 },
 } as const;
 
-const DATE_PICKER_SLOT_PROPS = {
-  field: { clearable: true },
-  textField: {
-    size: "small" as const,
-    sx: { minWidth: { xs: "100%", sm: 195 } },
-  },
-};
+const DATE_PICKER_SX = {
+  minWidth: { xs: "100%", sm: 195 },
+} as const;
 
 export function LoansPage() {
   const { t } = useTranslation(["hr", "common"]);
@@ -245,6 +240,21 @@ export function LoansPage() {
     });
   }, []);
 
+  const hasFilters = Boolean(
+    selectedProjectFilter !== "" ||
+      selectedEmployeeFilter !== "" ||
+      selectedDateFilter !== null,
+  );
+
+  const handleResetFilters = useCallback(() => {
+    startTransition(() => {
+      setSelectedProjectFilter("");
+      setSelectedEmployeeFilter("");
+      setSelectedDateFilter(null);
+      setPage(1);
+    });
+  }, []);
+
   // Preload lazy dialog chunk on button hover/focus (bundle-preload)
   const preloadDialog = useCallback(() => {
     void loadLoanDialog();
@@ -261,6 +271,7 @@ export function LoansPage() {
     (loan: Loan) => {
       if (!canManage) return;
       if (isAdmin && loan.projectId !== adminProjectId) return;
+      if (loan.isPayrollPaid) return;
       setDialogMode("edit");
       setSelectedLoan(loan);
       setFormDialogOpen(true);
@@ -272,6 +283,7 @@ export function LoansPage() {
     (loan: Loan) => {
       if (!canManage) return;
       if (isAdmin && loan.projectId !== adminProjectId) return;
+      if (loan.isPayrollPaid) return;
       setSelectedLoan(loan);
       setDeleteDialogOpen(true);
     },
@@ -280,12 +292,10 @@ export function LoansPage() {
 
   const handleCloseFormDialog = useCallback(() => {
     setFormDialogOpen(false);
-    setSelectedLoan(undefined);
   }, [setFormDialogOpen]);
 
   const handleCloseDeleteDialog = useCallback(() => {
     setDeleteDialogOpen(false);
-    setSelectedLoan(undefined);
   }, [setDeleteDialogOpen]);
 
   const handleSaveLoan = useCallback(
@@ -383,15 +393,25 @@ export function LoansPage() {
               />
             </Box>
 
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label={t("hr:loanDate")}
-                format="YYYY-MM-DD"
-                value={selectedDateFilter}
-                onChange={handleDateFilterChange}
-                slotProps={DATE_PICKER_SLOT_PROPS}
-              />
-            </LocalizationProvider>
+            <AppDatePicker
+              label={t("hr:loanDate")}
+              format="YYYY-MM-DD"
+              value={selectedDateFilter}
+              onChange={handleDateFilterChange}
+              clearable
+              sx={DATE_PICKER_SX}
+            />
+
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<RestartAltIcon />}
+              onClick={handleResetFilters}
+              disabled={!hasFilters}
+              sx={{ minHeight: 40 }}
+            >
+              {t("hr:resetFilters")}
+            </Button>
           </Box>
 
           <LoansTable

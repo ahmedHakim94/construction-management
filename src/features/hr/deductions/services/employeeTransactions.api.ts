@@ -23,6 +23,7 @@ const mapApiTransaction = (
   reason: raw.reason ?? "",
   date: raw.transaction_date,
   createdAt: raw.created_at,
+  isPayrollPaid: Boolean(raw.is_payroll_paid),
 });
 
 export const employeeTransactionsApi = baseApi.injectEndpoints({
@@ -83,7 +84,8 @@ export const employeeTransactionsApi = baseApi.injectEndpoints({
         response: EmployeeTransactionApiResponse,
       ): FinancialTransaction => mapApiTransaction(response.data),
 
-      invalidatesTags: ["EmployeeTransactions"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["EmployeeTransactions"],
     }),
 
     updateEmployeeTransaction: builder.mutation<
@@ -100,7 +102,8 @@ export const employeeTransactionsApi = baseApi.injectEndpoints({
         response: EmployeeTransactionApiResponse,
       ): FinancialTransaction => mapApiTransaction(response.data),
 
-      invalidatesTags: ["EmployeeTransactions"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["EmployeeTransactions"],
     }),
 
     deleteEmployeeTransaction: builder.mutation<
@@ -112,7 +115,8 @@ export const employeeTransactionsApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
 
-      invalidatesTags: ["EmployeeTransactions"],
+      invalidatesTags: (_result, error) =>
+        error ? [] : ["EmployeeTransactions"],
     }),
   }),
 });

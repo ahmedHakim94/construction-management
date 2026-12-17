@@ -9,6 +9,7 @@ export interface Loan {
   amount: number;
   date: string; // YYYY-MM-DD
   createdAt?: string;
+  isPayrollPaid?: boolean;
 }
 
 export interface LoanFormValues {
@@ -29,6 +30,7 @@ export interface ApiEmployeeLoan {
   amount: number | string;
   loan_date: string;
   created_at?: string;
+  is_payroll_paid?: boolean;
 }
 
 export interface EmployeeLoansQueryParams {

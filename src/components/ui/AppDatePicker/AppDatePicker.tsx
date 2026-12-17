@@ -1,8 +1,10 @@
 import "dayjs/locale/ar-sa";
+import type { SxProps, Theme } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import type { PickersLocaleText } from "@mui/x-date-pickers/locales";
+import type { DateView } from "@mui/x-date-pickers/models";
 import type { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
@@ -39,6 +41,10 @@ interface AppDatePickerProps {
   clearable?: boolean;
   minDate?: Dayjs;
   maxDate?: Dayjs;
+  views?: readonly DateView[];
+  openTo?: DateView;
+  required?: boolean;
+  sx?: SxProps<Theme>;
 }
 
 export function AppDatePicker({
@@ -53,6 +59,10 @@ export function AppDatePicker({
   clearable = false,
   minDate,
   maxDate,
+  views,
+  openTo,
+  required = false,
+  sx,
 }: AppDatePickerProps) {
   const { i18n } = useTranslation();
   const isArabic = i18n.language === "ar";
@@ -71,15 +81,19 @@ export function AppDatePicker({
         format={format}
         minDate={minDate}
         maxDate={maxDate}
+        views={views}
+        openTo={openTo}
         slotProps={{
           field: {
             clearable,
           },
           textField: {
             size: "small",
+            required,
             error,
             helperText,
             fullWidth: fullWidth ?? true,
+            sx,
           },
         }}
       />

@@ -106,8 +106,10 @@ export const LoansTable = memo(function LoansTable({
         sortable: false,
         filterable: false,
         width: 120,
-        renderCell: ({ row }: { row: Loan }) =>
-          canManage ? (
+        renderCell: ({ row }: { row: Loan }) => {
+          const canModifyRecord = canManage && !row.isPayrollPaid;
+
+          return canModifyRecord ? (
             <AppActions
               onEdit={() => onEdit(row)}
               onDelete={() => onDelete(row)}
@@ -118,7 +120,8 @@ export const LoansTable = memo(function LoansTable({
             <Typography variant="caption" color="text.disabled">
               —
             </Typography>
-          ),
+          );
+        },
       },
     ],
     [t, canManage, onEdit, onDelete],

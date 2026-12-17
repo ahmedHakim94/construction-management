@@ -83,8 +83,8 @@ export function AppSelect({
       : null;
 
   const styles = useMemo(
-    () => reactSelectStyles(theme, error),
-    [theme, error],
+    () => reactSelectStyles(theme, error, isRtl),
+    [theme, error, isRtl],
   );
 
   const resolvedLoadingText = loadingText ?? t("common:loading");
@@ -122,6 +122,10 @@ export function AppSelect({
           noOptionsMessage={getNoOptionsMessage}
           components={SELECT_COMPONENTS}
           menuPlacement={menuPlacement}
+          menuPosition="fixed"
+          menuPortalTarget={
+            typeof document !== "undefined" ? document.body : undefined
+          }
           maxMenuHeight={maxMenuHeight}
           styles={styles}
           classNamePrefix="shared_Select"

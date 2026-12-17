@@ -6,7 +6,6 @@ import { AppBadge, AppTable, type AppTableColDef } from "@/components/ui";
 import { AppActions } from "@/components/ui/AppActions";
 import type { TablePaginationProps } from "@/types";
 import type { FinancialTransaction } from "../types";
-import { isCurrentMonthDate } from "../utils/transactionDates";
 
 const AMOUNT_FORMATTER = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 0,
@@ -55,8 +54,8 @@ export const DeductionsTable = memo(function DeductionsTable({
       {
         field: "employeeName",
         headerName: t("hr:employeeName"),
-        flex: 1.2,
-        minWidth: 160,
+        flex: 1.15,
+        minWidth: 125,
         renderCell: ({ row }: { row: FinancialTransaction }) => (
           <Typography variant="body2" fontWeight={500}>
             {row.employeeName || `#${row.employeeId}`}
@@ -66,8 +65,8 @@ export const DeductionsTable = memo(function DeductionsTable({
       {
         field: "projectName",
         headerName: t("hr:transactionProject"),
-        flex: 1.2,
-        minWidth: 165,
+        flex: 1.15,
+        minWidth: 130,
         renderCell: ({ row }: { row: FinancialTransaction }) => (
           <Chip
             size="small"
@@ -79,8 +78,8 @@ export const DeductionsTable = memo(function DeductionsTable({
       {
         field: "type",
         headerName: t("hr:transactionType"),
-        flex: 0.85,
-        minWidth: 120,
+        flex: 0.75,
+        minWidth: 85,
         renderCell: ({ row }: { row: FinancialTransaction }) => (
           <AppBadge
             label={t(
@@ -96,8 +95,8 @@ export const DeductionsTable = memo(function DeductionsTable({
       {
         field: "amount",
         headerName: t("hr:transactionAmount"),
-        flex: 0.8,
-        minWidth: 115,
+        flex: 0.75,
+        minWidth: 85,
         renderCell: ({ row }: { row: FinancialTransaction }) => (
           <Typography
             variant="body2"
@@ -113,8 +112,8 @@ export const DeductionsTable = memo(function DeductionsTable({
       {
         field: "reason",
         headerName: t("hr:transactionReason"),
-        flex: 1.5,
-        minWidth: 180,
+        flex: 1.35,
+        minWidth: 145,
         renderCell: ({ row }: { row: FinancialTransaction }) => (
           <Typography
             variant="body2"
@@ -127,7 +126,7 @@ export const DeductionsTable = memo(function DeductionsTable({
       {
         field: "date",
         headerName: t("hr:transactionDate"),
-        width: 125,
+        width: 108,
         renderCell: ({ row }: { row: FinancialTransaction }) => (
           <Typography variant="body2">
             <Box component="bdi" dir="ltr" sx={LTR_NUM_SX}>
@@ -141,9 +140,9 @@ export const DeductionsTable = memo(function DeductionsTable({
         headerName: t("common:actions"),
         sortable: false,
         filterable: false,
-        width: 115,
+        width: 96,
         renderCell: ({ row }: { row: FinancialTransaction }) => {
-          const canModifyRecord = canManage && isCurrentMonthDate(row.date);
+          const canModifyRecord = canManage && !row.isPayrollPaid;
 
           return canModifyRecord ? (
             <AppActions
@@ -170,6 +169,18 @@ export const DeductionsTable = memo(function DeductionsTable({
       loading={loading}
       pagination={pagination}
       emptyMessage={t("hr:noTransactionsFound")}
+      sx={{
+        "& .MuiDataGrid-columnHeader .MuiDataGrid-columnHeaderTitle": {
+          whiteSpace: "normal",
+          lineHeight: 1.25,
+          overflow: "visible",
+          textOverflow: "clip",
+          marginInlineStart: 0,
+        },
+        "& .MuiDataGrid-columnHeader .MuiDataGrid-columnHeaderTitleContainer": {
+          padding: 0,
+        },
+      }}
     />
   );
 });

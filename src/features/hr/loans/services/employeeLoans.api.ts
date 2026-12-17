@@ -19,6 +19,7 @@ const mapApiLoan = (raw: ApiEmployeeLoan): Loan => ({
   amount: Number(raw.amount) || 0,
   date: raw.loan_date,
   createdAt: raw.created_at,
+  isPayrollPaid: Boolean(raw.is_payroll_paid),
 });
 
 export const employeeLoansApi = baseApi.injectEndpoints({
@@ -71,7 +72,7 @@ export const employeeLoansApi = baseApi.injectEndpoints({
       transformResponse: (response: EmployeeLoanApiResponse): Loan =>
         mapApiLoan(response.data),
 
-      invalidatesTags: ["EmployeeLoans"],
+      invalidatesTags: (_result, error) => (error ? [] : ["EmployeeLoans"]),
     }),
 
     updateEmployeeLoan: builder.mutation<
@@ -87,7 +88,7 @@ export const employeeLoansApi = baseApi.injectEndpoints({
       transformResponse: (response: EmployeeLoanApiResponse): Loan =>
         mapApiLoan(response.data),
 
-      invalidatesTags: ["EmployeeLoans"],
+      invalidatesTags: (_result, error) => (error ? [] : ["EmployeeLoans"]),
     }),
 
     deleteEmployeeLoan: builder.mutation<DeleteEmployeeLoanResponse, number>({
@@ -96,7 +97,7 @@ export const employeeLoansApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
 
-      invalidatesTags: ["EmployeeLoans"],
+      invalidatesTags: (_result, error) => (error ? [] : ["EmployeeLoans"]),
     }),
   }),
 });

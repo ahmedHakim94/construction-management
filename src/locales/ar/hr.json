@@ -87,7 +87,7 @@
   "transactionAmountInvalid": "يجب أن يكون المبلغ أكبر من صفر",
   "transactionReasonRequired": "السبب مطلوب",
   "transactionDateRequired": "التاريخ مطلوب",
-  "transactionDateOutOfRange": "يجب أن يكون التاريخ ضمن الشهر الحالي ولا يتجاوز تاريخ اليوم",
+  "transactionDateOutOfRange": "لا يمكن أن يكون تاريخ الحركة في المستقبل",
   "payroll": "الرواتب",
   "payrollDescription": "معالجة ومراجعة مسيرات الرواتب والمستحقات.",
   "workingDays": "أيام العمل",
@@ -132,5 +132,7 @@
   "loanAmountRequired": "المبلغ مطلوب",
   "loanAmountInvalid": "يجب أن يكون المبلغ أكبر من صفر",
   "loanDateRequired": "التاريخ مطلوب",
-  "loanDateFutureInvalid": "لا يمكن أن يكون تاريخ السلفة في المستقبل"
+  "loanDateFutureInvalid": "لا يمكن أن يكون تاريخ السلفة في المستقبل",
+  "allStatuses": "جميع الحالات",
+  "resetFilters": "إعادة تعيين"
 }

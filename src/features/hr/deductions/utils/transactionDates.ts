@@ -14,10 +14,5 @@ export const isAllowedTransactionDate = (dateStr: string): boolean => {
   const parsed = dayjs(dateStr);
   if (!parsed.isValid()) return false;
 
-  const today = dayjs();
-  const formatted = parsed.format("YYYY-MM-DD");
-  return (
-    parsed.format("YYYY-MM") === today.format("YYYY-MM") &&
-    formatted <= today.format("YYYY-MM-DD")
-  );
+  return parsed.format("YYYY-MM-DD") <= dayjs().format("YYYY-MM-DD");
 };

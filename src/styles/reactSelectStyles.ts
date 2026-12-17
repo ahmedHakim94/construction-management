@@ -5,6 +5,7 @@ import type { SelectOption } from "@/components/ui/AppSelect";
 export const reactSelectStyles = (
   theme?: Theme,
   error?: string,
+  isRtl = false,
 ): StylesConfig<SelectOption, false> => ({
   control: (base, state) => {
     const isError = Boolean(error);
@@ -60,6 +61,22 @@ export const reactSelectStyles = (
     fontWeight: 400,
     fontFamily: theme?.typography.fontFamily,
   }),
+
+  menuPortal: (base) => {
+    if (!isRtl) {
+      return {
+        ...base,
+        zIndex: 1500,
+      };
+    }
+    const { left, ...rest } = base;
+    return {
+      ...rest,
+      // stylis-plugin-rtl flips `right` back to `left` so the portaled menu aligns directly under the control
+      ...(left !== undefined ? { right: left } : {}),
+      zIndex: 1500,
+    };
+  },
 
   menu: (base) => ({
     ...base,

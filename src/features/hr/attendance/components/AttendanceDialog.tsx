@@ -179,12 +179,13 @@ export function AttendanceDialog({
       : null
     : adminProjectId;
 
-  // Fetch assigned employees for the chosen project in Register mode
+  // Fetch ACTIVE assigned employees for the chosen project in Register mode
   const { data: projectEmployeesData, isFetching: employeesLoading } =
     useGetEmployeesQuery(
       {
         page: 1,
         limit: 100,
+        status: "ACTIVE",
         project_id:
           isSuperAdmin && effectiveProjectId ? effectiveProjectId : undefined,
       },

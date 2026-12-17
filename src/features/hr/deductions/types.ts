@@ -13,6 +13,7 @@ export interface FinancialTransaction {
   reason: string;
   date: string; // YYYY-MM-DD
   createdAt?: string;
+  isPayrollPaid?: boolean;
 }
 
 export interface TransactionFormValues {
@@ -37,6 +38,7 @@ export interface ApiEmployeeTransaction {
   reason: string | null;
   transaction_date: string;
   created_at?: string;
+  is_payroll_paid?: boolean;
 }
 
 export interface EmployeeTransactionsQueryParams {

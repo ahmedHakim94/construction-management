@@ -8,9 +8,6 @@ import {
   Stack,
 } from "@mui/material";
 import Close from "@mui/icons-material/Close";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +20,7 @@ import {
   AppSelect,
   DialogLoadingOverlay,
 } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker/AppDatePicker";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { useInitialEditLoading } from "@/hooks/useInitialEditLoading";
 import { useGetEmployeesQuery } from "@/features/hr/employees/services/employees.api";
@@ -59,6 +57,10 @@ interface LoanDialogProps {
   onSubmit: (values: LoanFormValues) => Promise<void> | void;
 }
 
+interface LoanFormState extends Omit<LoanFormValues, "amount"> {
+  amount: string;
+}
+
 export function LoanDialog({
   open,
   mode,
@@ -85,9 +87,17 @@ export function LoanDialog({
         employeeId: z.coerce
           .number({ message: t("hr:loanEmployeeRequired") })
           .min(1, t("hr:loanEmployeeRequired")),
-        amount: z.coerce
-          .number({ message: t("hr:loanAmountRequired") })
-          .positive(t("hr:loanAmountInvalid")),
+        amount: z
+          .string()
+          .trim()
+          .min(1, t("hr:loanAmountRequired"))
+          .refine(
+            (val) => {
+              const num = Number(val);
+              return Number.isFinite(num) && num > 0;
+            },
+            { message: t("hr:loanAmountInvalid") },
+          ),
         date: z
           .string()
           .min(1, t("hr:loanDateRequired"))
@@ -99,12 +109,12 @@ export function LoanDialog({
   );
 
   const { control, handleSubmit, reset, setValue, getValues } =
-    useForm<LoanFormValues>({
-      resolver: zodResolver(schema) as unknown as Resolver<LoanFormValues>,
+    useForm<LoanFormState>({
+      resolver: zodResolver(schema) as unknown as Resolver<LoanFormState>,
       defaultValues: {
         projectId: isSuperAdmin ? 0 : (adminProjectId ?? 0),
         employeeId: 0,
-        amount: 0,
+        amount: "",
         date: getTodayDateString(),
       },
     });
@@ -124,7 +134,7 @@ export function LoanDialog({
     skip: !open,
   });
 
-  // Fetch live employees belonging to the selected project
+  // Fetch live employees belonging to the selected project (ACTIVE only on create)
   const {
     data: employeesResponse,
     isFetching: employeesLoading,
@@ -133,6 +143,7 @@ export function LoanDialog({
     {
       page: 1,
       limit: 100,
+      status: mode === "create" ? "ACTIVE" : undefined,
       project_id:
         isSuperAdmin && effectiveProjectId ? effectiveProjectId : undefined,
     },
@@ -159,7 +170,7 @@ export function LoanDialog({
           ? loan.projectId
           : (adminProjectId ?? loan.projectId),
         employeeId: loan.employeeId,
-        amount: loan.amount,
+        amount: String(loan.amount),
         date: loan.date,
       });
       return;
@@ -168,7 +179,7 @@ export function LoanDialog({
     reset({
       projectId: isSuperAdmin ? 0 : (adminProjectId ?? 0),
       employeeId: 0,
-      amount: 0,
+      amount: "",
       date: getTodayDateString(),
     });
   }, [open, mode, loan, isSuperAdmin, adminProjectId, reset]);
@@ -235,7 +246,7 @@ export function LoanDialog({
     [setValue],
   );
 
-  const handleFormSubmit = async (values: LoanFormValues) => {
+  const handleFormSubmit = async (values: LoanFormState) => {
     if (submitting) return;
 
     const resolvedProjectId = isSuperAdmin
@@ -337,17 +348,11 @@ export function LoanDialog({
                 <AppInput
                   {...field}
                   type="number"
+                  placeholder="0"
                   label={t("hr:loanAmount")}
                   required
                   error={Boolean(fieldState.error)}
                   helperText={fieldState.error?.message}
-                  onChange={(event) =>
-                    field.onChange(
-                      event.target.value === ""
-                        ? 0
-                        : Number(event.target.value),
-                    )
-                  }
                 />
               )}
             />
@@ -356,30 +361,23 @@ export function LoanDialog({
               name="date"
               control={control}
               render={({ field, fieldState }) => (
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    label={t("hr:loanDate")}
-                    format="YYYY-MM-DD"
-                    maxDate={maxAllowedDate}
-                    value={field.value ? dayjs(field.value) : null}
-                    onChange={(value) =>
-                      field.onChange(
-                        value && value.isValid()
-                          ? value.format("YYYY-MM-DD")
-                          : "",
-                      )
-                    }
-                    slotProps={{
-                      textField: {
-                        size: "small",
-                        fullWidth: true,
-                        required: true,
-                        error: Boolean(fieldState.error),
-                        helperText: fieldState.error?.message,
-                      },
-                    }}
-                  />
-                </LocalizationProvider>
+                <AppDatePicker
+                  label={t("hr:loanDate")}
+                  format="YYYY-MM-DD"
+                  maxDate={maxAllowedDate}
+                  value={field.value ? dayjs(field.value) : null}
+                  onChange={(value) =>
+                    field.onChange(
+                      value && value.isValid()
+                        ? value.format("YYYY-MM-DD")
+                        : "",
+                    )
+                  }
+                  fullWidth
+                  required
+                  error={Boolean(fieldState.error)}
+                  helperText={fieldState.error?.message}
+                />
               )}
             />
           </Stack>

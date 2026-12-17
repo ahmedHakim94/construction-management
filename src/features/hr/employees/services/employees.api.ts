@@ -83,7 +83,7 @@ export const employeesApi = baseApi.injectEndpoints({
       transformResponse: (response: EmployeeApiResponse): Employee =>
         mapApiEmployeeToEmployee(response.data),
 
-      invalidatesTags: ["Employees"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Employees"]),
     }),
 
     updateEmployee: builder.mutation<
@@ -99,7 +99,7 @@ export const employeesApi = baseApi.injectEndpoints({
       transformResponse: (response: EmployeeApiResponse): Employee =>
         mapApiEmployeeToEmployee(response.data),
 
-      invalidatesTags: ["Employees"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Employees"]),
     }),
 
     deleteEmployee: builder.mutation<DeleteEmployeeResponse, number>({
@@ -108,7 +108,7 @@ export const employeesApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
 
-      invalidatesTags: ["Employees"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Employees"]),
     }),
   }),
 });

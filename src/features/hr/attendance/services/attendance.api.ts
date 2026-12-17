@@ -157,7 +157,7 @@ export const attendanceApi = baseApi.injectEndpoints({
         body,
       }),
 
-      invalidatesTags: ["Attendance"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Attendance"]),
     }),
 
     updateBulkAttendance: builder.mutation<
@@ -170,7 +170,7 @@ export const attendanceApi = baseApi.injectEndpoints({
         body,
       }),
 
-      invalidatesTags: ["Attendance"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Attendance"]),
     }),
   }),
 });

@@ -32,8 +32,13 @@ const PROJECTS_WRAPPER_SX = {
 } as const;
 
 const SALARY_TEXT_SX = {
-  direction: "ltr",
   fontVariantNumeric: "tabular-nums",
+  whiteSpace: "nowrap",
+} as const;
+
+const LTR_INLINE_STYLE = {
+  direction: "ltr",
+  unicodeBidi: "isolate",
 } as const;
 
 const getProjectChipSx = (theme: Theme) => ({
@@ -55,7 +60,6 @@ const getMoreChipSx = (theme: Theme) => ({
   fontWeight: 600,
   borderRadius: 1.5,
   cursor: "pointer",
-  direction: "ltr",
   bgcolor: alpha(theme.palette.primary.main, 0.16),
   color: theme.palette.primary.dark,
   border: `1px solid ${alpha(theme.palette.primary.main, 0.35)}`,
@@ -127,7 +131,11 @@ const EmployeeProjectsCell = memo(function EmployeeProjectsCell({
             >
               <Chip
                 size="small"
-                label={`+${remainingCount}`}
+                label={
+                  <Box component="bdi" dir="ltr" style={LTR_INLINE_STYLE}>
+                    +{remainingCount}
+                  </Box>
+                }
                 onClick={(event) => {
                   event.stopPropagation();
                   setTooltipOpen((prev) => !prev);
@@ -173,7 +181,7 @@ export const EmployeesTable = memo(function EmployeesTable({
       {
         field: "id",
         headerName: t("hr:employeeCode"),
-        width: 100,
+        width: 68,
         renderCell: ({ row }: { row: Employee }) => (
           <Typography variant="body2" fontWeight={600} sx={SALARY_TEXT_SX}>
             {row.id}
@@ -183,20 +191,30 @@ export const EmployeesTable = memo(function EmployeesTable({
       {
         field: "name",
         headerName: t("hr:employeeName"),
-        flex: 1.2,
-        minWidth: 160,
+        flex: 1.15,
+        minWidth: 120,
       },
       {
         field: "phone",
         headerName: t("hr:employeePhone"),
-        flex: 0.9,
-        minWidth: 130,
+        flex: 0.95,
+        minWidth: 132,
+        renderCell: ({ row }: { row: Employee }) => (
+          <Box
+            component="bdi"
+            dir="ltr"
+            style={LTR_INLINE_STYLE}
+            sx={SALARY_TEXT_SX}
+          >
+            {row.phone}
+          </Box>
+        ),
       },
       {
         field: "jobTitle",
         headerName: t("hr:jobTitle"),
-        flex: 1,
-        minWidth: 140,
+        flex: 0.85,
+        minWidth: 96,
         renderCell: ({ row }: { row: Employee }) => (
           <Typography
             variant="body2"
@@ -209,8 +227,8 @@ export const EmployeesTable = memo(function EmployeesTable({
       {
         field: "projectIds",
         headerName: t("hr:assignedProjects"),
-        flex: 2,
-        minWidth: 280,
+        flex: 1.55,
+        minWidth: 155,
         sortable: false,
         renderCell: ({ row }: { row: Employee }) => (
           <EmployeeProjectsCell
@@ -222,8 +240,8 @@ export const EmployeesTable = memo(function EmployeesTable({
       {
         field: "basicSalary",
         headerName: t("hr:basicSalary"),
-        flex: 0.8,
-        minWidth: 120,
+        flex: 0.75,
+        minWidth: 88,
         renderCell: ({ row }: { row: Employee }) => (
           <Typography variant="body2" fontWeight={600} sx={SALARY_TEXT_SX}>
             {SALARY_FORMATTER.format(row.basicSalary)}
@@ -233,8 +251,8 @@ export const EmployeesTable = memo(function EmployeesTable({
       {
         field: "status",
         headerName: t("common:status"),
-        flex: 0.8,
-        minWidth: 110,
+        flex: 0.7,
+        minWidth: 78,
         renderCell: ({ row }: { row: Employee }) => (
           <AppBadge
             label={t(
@@ -250,7 +268,7 @@ export const EmployeesTable = memo(function EmployeesTable({
         headerName: t("common:actions"),
         sortable: false,
         filterable: false,
-        width: 130,
+        width: 110,
         renderCell: ({ row }: { row: Employee }) => (
           <AppActions
             onView={canView && onView ? () => onView(row) : undefined}
@@ -274,6 +292,18 @@ export const EmployeesTable = memo(function EmployeesTable({
       pagination={pagination}
       getRowHeight={getAutoRowHeight}
       emptyMessage={t("hr:noEmployeesFound")}
+      sx={{
+        "& .MuiDataGrid-columnHeader .MuiDataGrid-columnHeaderTitle": {
+          whiteSpace: "normal",
+          lineHeight: 1.25,
+          overflow: "visible",
+          textOverflow: "clip",
+          marginInlineStart: 0,
+        },
+        "& .MuiDataGrid-columnHeader .MuiDataGrid-columnHeaderTitleContainer": {
+          padding: 0,
+        },
+      }}
     />
   );
 });

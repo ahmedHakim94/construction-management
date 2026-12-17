@@ -6,14 +6,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Box } from "@mui/material";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { Box, Button } from "@mui/material";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { AppCard, AppPageHeader, AppSelect } from "@/components/ui";
+import { AppDatePicker } from "@/components/ui/AppDatePicker/AppDatePicker";
 import type { SelectOption } from "@/components/ui/AppSelect";
 import { AppSearchInput } from "@/components/ui/AppSearchInput";
 import { useAppSelector } from "@/app/store/hooks";
@@ -46,12 +45,7 @@ const FILTERS_ROW_SX = {
   mb: 2,
 } as const;
 
-const DATE_PICKER_SLOT_PROPS = {
-  textField: {
-    size: "small" as const,
-    sx: { minWidth: { xs: "100%", sm: 190 } },
-  },
-};
+const MONTH_PICKER_SX = { minWidth: { xs: "100%", sm: 190 } } as const;
 
 const PROJECT_FILTER_SX = {
   minWidth: { xs: "100%", sm: 210 },
@@ -136,6 +130,29 @@ export function LeavesPage() {
         setPage(1);
       });
     }, SEARCH_DEBOUNCE_MS);
+  }, []);
+
+  const currentMonth = dayjs().format("YYYY-MM");
+  const hasFilters = Boolean(
+    selectedMonth !== currentMonth ||
+      selectedProjectFilter !== "" ||
+      selectedEmployeeId !== "" ||
+      searchInput.trim(),
+  );
+
+  const handleResetFilters = useCallback(() => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    startTransition(() => {
+      setSelectedMonthDate(dayjs());
+      setSelectedProjectFilter("");
+      setSelectedEmployeeId("");
+      setSearchInput("");
+      setDebouncedSearch("");
+      setPage(1);
+    });
   }, []);
 
   // Parallel independent queries with conditional skip (async-parallel)
@@ -229,17 +246,15 @@ export function LeavesPage() {
 
         <AppCard sx={CARD_SX}>
           <Box sx={FILTERS_ROW_SX}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label={t("hr:selectMonth")}
-                views={MONTH_PICKER_VIEWS}
-                openTo="month"
-                format="YYYY-MM"
-                value={selectedMonthDate}
-                onChange={handleMonthChange}
-                slotProps={DATE_PICKER_SLOT_PROPS}
-              />
-            </LocalizationProvider>
+            <AppDatePicker
+              label={t("hr:selectMonth")}
+              views={MONTH_PICKER_VIEWS}
+              openTo="month"
+              format="YYYY-MM"
+              value={selectedMonthDate}
+              onChange={handleMonthChange}
+              sx={MONTH_PICKER_SX}
+            />
 
             {isSuperAdmin ? (
               <Box sx={PROJECT_FILTER_SX}>
@@ -268,6 +283,17 @@ export function LeavesPage() {
               onChange={handleSearchChange}
               placeholder={t("hr:employeeName")}
             />
+
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<RestartAltIcon />}
+              onClick={handleResetFilters}
+              disabled={!hasFilters}
+              sx={{ minHeight: 40 }}
+            >
+              {t("hr:resetFilters")}
+            </Button>
           </Box>
 
           <LeavesTable
