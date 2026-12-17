@@ -8,15 +8,21 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { AppInput } from "./AppInput";
 
-export function AppPasswordInput(props: TextFieldProps) {
+export function AppPasswordInput({ slotProps, ...props }: TextFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const existingInputSlot =
+    slotProps?.input && typeof slotProps.input === "object"
+      ? slotProps.input
+      : undefined;
 
   return (
     <AppInput
       {...props}
       type={showPassword ? "text" : "password"}
       slotProps={{
+        ...slotProps,
         input: {
+          ...existingInputSlot,
           endAdornment: (
             <InputAdornment position="end">
               <IconButton

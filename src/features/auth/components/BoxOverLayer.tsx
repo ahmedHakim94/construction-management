@@ -1,22 +1,33 @@
 import { Box, Stack, Typography } from "@mui/material";
 import AssessmentOutlined from "@mui/icons-material/AssessmentOutlined";
-import BusinessOutlined from "@mui/icons-material/BusinessOutlined";
+import BadgeOutlined from "@mui/icons-material/BadgeOutlined";
 import ConstructionOutlined from "@mui/icons-material/ConstructionOutlined";
-import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
+import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
 import { useTranslation } from "react-i18next";
+
+const FEATURE_ITEMS = [
+  { key: "featureContractors", icon: ConstructionOutlined },
+  { key: "featureDailyWork", icon: ReceiptLongOutlined },
+  { key: "featureHR", icon: BadgeOutlined },
+  { key: "featureReports", icon: AssessmentOutlined },
+] as const;
 
 function BoxOverLayer() {
   const { t } = useTranslation("auth");
 
   return (
     <>
-      <Box className="login-page__branding-overlay" />
+      <Box className="login-page__branding-overlay" aria-hidden="true" />
+      <Box className="login-page__branding-grid" aria-hidden="true" />
 
       <Stack className="login-page__branding-content">
-        {/* Logo + Title */}
         <Stack className="login-page__brand">
-          <Box className="login-page__brand-icon">
-            <ConstructionOutlined />
+          <Box className="login-page__brand-badge">
+            <img
+              src="/favicon.svg?v=3"
+              alt={t("loginTitle")}
+              className="login-page__brand-logo"
+            />
           </Box>
 
           <Typography className="login-page__brand-title">
@@ -30,75 +41,18 @@ function BoxOverLayer() {
           <Box className="login-page__brand-divider" />
         </Stack>
 
-        {/* Features */}
         <Box className="login-page__features">
-          <Stack className="login-page__feature">
-            <Box className="login-page__feature-icon">
-              <GroupsOutlined />
+          {FEATURE_ITEMS.map(({ key, icon: Icon }) => (
+            <Box key={key} className="login-page__feature">
+              <Box className="login-page__feature-icon">
+                <Icon />
+              </Box>
+              <Typography className="login-page__feature-title">
+                {t(key)}
+              </Typography>
             </Box>
-
-            <Typography className="login-page__feature-title">
-              {t("featureContractors")}
-            </Typography>
-          </Stack>
-
-          <Stack className="login-page__feature">
-            <Box className="login-page__feature-icon">
-              <ConstructionOutlined />
-            </Box>
-
-            <Typography className="login-page__feature-title">
-              {t("featureEquipment")}
-            </Typography>
-          </Stack>
-
-          <Stack className="login-page__feature">
-            <Box className="login-page__feature-icon">
-              <BusinessOutlined />
-            </Box>
-
-            <Typography className="login-page__feature-title">
-              {t("featureDailyWork")}
-            </Typography>
-          </Stack>
-
-          <Stack className="login-page__feature">
-            <Box className="login-page__feature-icon">
-              <AssessmentOutlined />
-            </Box>
-
-            <Typography className="login-page__feature-title">
-              {t("featureReports")}
-            </Typography>
-          </Stack>
+          ))}
         </Box>
-
-        {/* Language 
-          <Stack className="login-page__language">
-            <LanguageOutlined className="login-page__language-icon" />
-
-            <button
-              type="button"
-              className={`login-page__language-button ${
-                isArabic ? "active" : ""
-              }`}
-              onClick={() => changeLanguage("ar")}
-            >
-              العربية
-            </button>
-
-            <span className="login-page__language-separator">|</span>
-
-            <button
-              type="button"
-              className={`login-page__language-button ${
-                !isArabic ? "active" : ""
-              }`}
-              onClick={() => changeLanguage("en")}
-            >
-              EN
-            </button>
-          </Stack>*/}
       </Stack>
     </>
   );
