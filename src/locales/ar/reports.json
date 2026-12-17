@@ -30,5 +30,7 @@
   "exportPdf": "تصدير PDF (.pdf)",
   "exportDate": "تاريخ التصدير",
   "dateFilterLabel": "الفترة",
-  "page": "صفحة"
+  "page": "صفحة",
+  "resetFilters": "إعادة تعيين",
+  "invalidDateRange": "تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية"
 }

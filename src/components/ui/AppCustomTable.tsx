@@ -16,6 +16,7 @@ export interface AppCustomTableProps {
   columns: AppTableColDef[];
   loading?: boolean;
   noRowsLabel?: string;
+  compact?: boolean;
 }
 
 export function AppCustomTable({
@@ -23,7 +24,12 @@ export function AppCustomTable({
   columns,
   loading = false,
   noRowsLabel = "No rows",
+  compact = false,
 }: AppCustomTableProps) {
+  const compactCellSx = compact
+    ? { px: 1, py: 1.25 }
+    : undefined;
+
   return (
     <TableContainer
       component={Paper}
@@ -35,7 +41,7 @@ export function AppCustomTable({
         overflowX: "auto",
       }}
     >
-      <Table sx={{ minWidth: 650 }}>
+      <Table size={compact ? "small" : "medium"} sx={{ minWidth: compact ? 0 : 650 }}>
         <TableHead sx={{ bgcolor: "background.default" }}>
           <TableRow>
             {columns.map((col) => (
@@ -44,9 +50,10 @@ export function AppCustomTable({
                 align={col.headerAlign || col.align || "left"}
                 sx={{
                   fontWeight: 600,
-                  fontSize: "0.8125rem",
+                  fontSize: compact ? "0.75rem" : "0.8125rem",
                   color: "text.secondary",
                   minWidth: col.minWidth,
+                  ...compactCellSx,
                 }}
               >
                 {col.headerName ?? ""}
@@ -59,7 +66,7 @@ export function AppCustomTable({
             Array.from({ length: 3 }).map((_, rowIndex) => (
               <TableRow key={rowIndex}>
                 {columns.map((col) => (
-                  <TableCell key={col.field} align={col.align || "left"}>
+                  <TableCell key={col.field} align={col.align || "left"} sx={compactCellSx}>
                     <Skeleton
                       width={col.align === "right" || col.align === "center" ? "50px" : "80px"}
                       sx={{ display: "inline-block" }}
@@ -88,7 +95,8 @@ export function AppCustomTable({
                       align={col.align || "left"}
                       sx={{
                         fontVariantNumeric: "tabular-nums",
-                        fontSize: "0.875rem",
+                        fontSize: compact ? "0.8125rem" : "0.875rem",
+                        ...compactCellSx,
                       }}
                     >
                       {col.renderCell ? (col.renderCell as any)({ value: val, row, field: col.field }) : (val?.toLocaleString() ?? "")}

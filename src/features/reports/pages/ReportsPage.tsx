@@ -43,6 +43,7 @@ export function ReportsPage() {
     dailyWorkReports,
     contractorReports,
     isLoading,
+    isInvalidDateRange,
   } = useReports();
 
   const projectOptions = useMemo(
@@ -66,13 +67,15 @@ export function ReportsPage() {
       : t("reports:allProjects");
 
     let dateRange = "";
+    const validFrom = filters.dateFrom?.isValid() ? filters.dateFrom : null;
+    const validTo = filters.dateTo?.isValid() ? filters.dateTo : null;
 
-    if (filters.dateFrom && filters.dateTo) {
-      dateRange = `${filters.dateFrom.format("YYYY-MM-DD")} - ${filters.dateTo.format("YYYY-MM-DD")}`;
-    } else if (filters.dateFrom) {
-      dateRange = `≥ ${filters.dateFrom.format("YYYY-MM-DD")}`;
-    } else if (filters.dateTo) {
-      dateRange = `≤ ${filters.dateTo.format("YYYY-MM-DD")}`;
+    if (validFrom && validTo) {
+      dateRange = `${validFrom.format("YYYY-MM-DD")} - ${validTo.format("YYYY-MM-DD")}`;
+    } else if (validFrom) {
+      dateRange = `≥ ${validFrom.format("YYYY-MM-DD")}`;
+    } else if (validTo) {
+      dateRange = `≤ ${validTo.format("YYYY-MM-DD")}`;
     }
 
     return { projectName, dateRange };
@@ -152,6 +155,7 @@ export function ReportsPage() {
           projectId={filters.projectId}
           dateFrom={filters.dateFrom}
           dateTo={filters.dateTo}
+          isInvalidDateRange={isInvalidDateRange}
           onProjectIdChange={setFilters.setProjectId}
           onDateFromChange={setFilters.setDateFrom}
           onDateToChange={setFilters.setDateTo}

@@ -5,6 +5,11 @@ import type {
   ContractorReport,
 } from "../types";
 import type { ExportColumnDef } from "./export.types";
+import {
+  formatReportMoney,
+  getContractorDeductions,
+  getContractorNetAmount,
+} from "./reportFormat";
 
 // Column definitions for Projects Report
 export function getProjectsReportColumns(
@@ -23,7 +28,7 @@ export function getProjectsReportColumns(
     {
       header: t("dailyWork:workingHours"),
       key: "totalWorkingHours",
-      width: 16,
+      width: 15,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.totalWorkingHours,
@@ -33,29 +38,47 @@ export function getProjectsReportColumns(
     {
       header: t("reports:totalWorkCost"),
       key: "totalWorkCost",
-      width: 18,
+      width: 17,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.totalWorkCost,
-      getPdfValue: (row) => row.totalWorkCost?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.totalWorkCost),
+    },
+    {
+      header: t("reports:totalDeductions"),
+      key: "totalDeductions",
+      width: 16,
+      type: "number",
+      align: "right",
+      getExcelValue: (row) => row.totalDeductions ?? 0,
+      getPdfValue: (row) => formatReportMoney(row.totalDeductions),
+    },
+    {
+      header: t("reports:netWorkAmount"),
+      key: "netWorkAmount",
+      width: 17,
+      type: "number",
+      align: "right",
+      getExcelValue: (row) => row.netWorkAmount ?? 0,
+      getPdfValue: (row) => formatReportMoney(row.netWorkAmount),
     },
     {
       header: t("reports:totalPaidAmount"),
       key: "totalPaidAmount",
-      width: 18,
+      width: 17,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.totalPaidAmount,
-      getPdfValue: (row) => row.totalPaidAmount?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.totalPaidAmount),
     },
     {
       header: t("reports:remainingBalance"),
       key: "remainingBalance",
-      width: 18,
+      width: 17,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.remainingBalance,
-      getPdfValue: (row) => row.remainingBalance?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.remainingBalance),
     },
   ];
 }
@@ -132,7 +155,7 @@ export function getDailyWorkReportColumns(
       type: "number",
       align: "right",
       getExcelValue: (row) => row.hourRate,
-      getPdfValue: (row) => row.hourRate?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.hourRate),
     },
     {
       header: t("dailyWork:fuelConsumption"),
@@ -140,8 +163,8 @@ export function getDailyWorkReportColumns(
       width: 16,
       type: "number",
       align: "right",
-      getExcelValue: (row) => row.fuelConsumption,
-      getPdfValue: (row) => row.fuelConsumption?.toLocaleString() ?? "0",
+      getExcelValue: (row) => Number(row.fuelConsumption ?? 0),
+      getPdfValue: (row) => formatReportMoney(row.fuelConsumption),
     },
     {
       header: t("dailyWork:cost"),
@@ -150,7 +173,7 @@ export function getDailyWorkReportColumns(
       type: "number",
       align: "right",
       getExcelValue: (row) => row.cost,
-      getPdfValue: (row) => row.cost?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.cost),
     },
     {
       header: t("dailyWork:deduction"),
@@ -159,7 +182,7 @@ export function getDailyWorkReportColumns(
       type: "number",
       align: "right",
       getExcelValue: (row) => row.deduction,
-      getPdfValue: (row) => row.deduction?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.deduction),
     },
     {
       header: t("dailyWork:netAmount"),
@@ -168,7 +191,7 @@ export function getDailyWorkReportColumns(
       type: "number",
       align: "right",
       getExcelValue: (row) => row.netAmount,
-      getPdfValue: (row) => row.netAmount?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.netAmount),
     },
   ];
 }
@@ -181,7 +204,7 @@ export function getContractorsReportColumns(
     {
       header: t("dailyWork:contractor"),
       key: "contractorName",
-      width: 25,
+      width: 24,
       type: "string",
       align: "left",
       getExcelValue: (row) =>
@@ -196,38 +219,57 @@ export function getContractorsReportColumns(
     {
       header: t("reports:totalWorkingHours"),
       key: "totalWorkingHours",
-      width: 18,
+      width: 16,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.totalWorkingHours,
-      getPdfValue: (row) => row.totalWorkingHours?.toLocaleString() ?? "0",
+      getPdfValue: (row) =>
+        t("dashboard:workingHoursFormat", { hours: row.totalWorkingHours }),
     },
     {
       header: t("reports:totalWorkCost"),
       key: "totalCost",
-      width: 18,
+      width: 17,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.totalCost,
-      getPdfValue: (row) => row.totalCost?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.totalCost),
+    },
+    {
+      header: t("reports:totalDeductions"),
+      key: "totalDeductions",
+      width: 16,
+      type: "number",
+      align: "right",
+      getExcelValue: (row) => getContractorDeductions(row),
+      getPdfValue: (row) => formatReportMoney(getContractorDeductions(row)),
+    },
+    {
+      header: t("reports:netWorkAmount"),
+      key: "netAmount",
+      width: 17,
+      type: "number",
+      align: "right",
+      getExcelValue: (row) => getContractorNetAmount(row),
+      getPdfValue: (row) => formatReportMoney(getContractorNetAmount(row)),
     },
     {
       header: t("reports:totalPaid"),
       key: "totalPaid",
-      width: 18,
+      width: 17,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.totalPaid,
-      getPdfValue: (row) => row.totalPaid?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.totalPaid),
     },
     {
       header: t("reports:remaining"),
       key: "remaining",
-      width: 18,
+      width: 17,
       type: "number",
       align: "right",
       getExcelValue: (row) => row.remaining,
-      getPdfValue: (row) => row.remaining?.toLocaleString() ?? "0",
+      getPdfValue: (row) => formatReportMoney(row.remaining),
     },
   ];
 }

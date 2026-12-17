@@ -37,6 +37,8 @@ interface AppDatePickerProps {
   helperText?: string;
   fullWidth?: boolean;
   clearable?: boolean;
+  minDate?: Dayjs;
+  maxDate?: Dayjs;
 }
 
 export function AppDatePicker({
@@ -49,6 +51,8 @@ export function AppDatePicker({
   helperText,
   fullWidth = false,
   clearable = false,
+  minDate,
+  maxDate,
 }: AppDatePickerProps) {
   const { i18n } = useTranslation();
   const isArabic = i18n.language === "ar";
@@ -65,6 +69,8 @@ export function AppDatePicker({
         onChange={onChange}
         disabled={disabled}
         format={format}
+        minDate={minDate}
+        maxDate={maxDate}
         slotProps={{
           field: {
             clearable,

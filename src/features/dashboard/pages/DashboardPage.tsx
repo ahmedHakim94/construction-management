@@ -61,7 +61,7 @@ export function DashboardPage() {
             }}
           />
 
-          {/* Card 2: Total Contractors */}
+          {/* Card 2: Active Contractors */}
           <SharedTotalNumber
             number={stats?.contractors}
             isLoading={isLoading}
@@ -95,6 +95,8 @@ export function DashboardPage() {
         {/* Financial Overview Card */}
         <FinancialOverview
           totalCost={financials.totalCost}
+          totalDeductions={financials.totalDeductions}
+          totalDues={financials.totalDues}
           totalPaid={financials.totalPaid}
           remainingAmount={financials.remainingAmount}
           isLoading={isFinancialLoading}

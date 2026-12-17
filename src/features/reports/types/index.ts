@@ -56,6 +56,8 @@ export interface ContractorReport {
   equipmentCount: number;
   totalWorkingHours: number;
   totalCost: number;
+  totalDeductions?: number;
+  netAmount?: number;
   totalPaid: number;
   remaining: number;
 }

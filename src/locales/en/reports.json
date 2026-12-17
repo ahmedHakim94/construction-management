@@ -30,5 +30,7 @@
   "exportPdf": "Export PDF (.pdf)",
   "exportDate": "Export Date",
   "dateFilterLabel": "Date Range",
-  "page": "Page"
+  "page": "Page",
+  "resetFilters": "Reset Filters",
+  "invalidDateRange": "Start date cannot be after end date"
 }
