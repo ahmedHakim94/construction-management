@@ -74,6 +74,8 @@
   "totalAmount": "المبلغ الإجمالي",
   "errorLoadingData": "حدث خطأ أثناء تحميل البيانات.",
   "paymentAmountRange": "يجب أن يكون المبلغ أكبر من 0 ولا يتجاوز {{max}}",
-  "notes": "ملاحظات"
+  "notes": "ملاحظات",
+  "statementTitle": "كشف حساب مقاول",
+  "contractorPhone": "رقم الهاتف"
 }
 

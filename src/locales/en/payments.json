@@ -74,5 +74,7 @@
   "totalAmount": "Total Amount",
   "errorLoadingData": "Error loading data.",
   "paymentAmountRange": "Amount must be greater than 0 and at most {{max}}",
-  "notes": "Notes"
+  "notes": "Notes",
+  "statementTitle": "Contractor Payment Statement",
+  "contractorPhone": "Phone Number"
 }

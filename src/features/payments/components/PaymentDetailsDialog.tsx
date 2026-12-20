@@ -35,21 +35,24 @@ export function PaymentDetailsDialog({
   onClose,
   onRecordPayment,
 }: PaymentDetailsDialogProps) {
-  const { t } = useTranslation();
-  const { data, isLoading, isFetching, isError } = useGetPaymentDetailsQuery(
-    {
-      contractorId: payment?.contractorId ?? 0,
-      projectId: payment?.projectId ?? 0,
-      year: payment?.year ?? 0,
-      month: payment?.month ?? 0,
-    },
-    { skip: !open || !payment },
-  );
+  const { t } = useTranslation(["payments", "common"]);
+  const { currentData, isLoading, isFetching, isError } =
+    useGetPaymentDetailsQuery(
+      {
+        contractorId: payment?.contractorId ?? 0,
+        projectId: payment?.projectId ?? 0,
+        year: payment?.year ?? 0,
+        month: payment?.month ?? 0,
+      },
+      { skip: !open || !payment },
+    );
 
   if (!payment) return null;
 
-  const summary = data?.summary ?? payment;
+  const isDetailsLoading = isLoading || isFetching || (!currentData && !isError);
+  const summary = isDetailsLoading ? payment : (currentData?.summary ?? payment);
   const statusMeta = statusColorMap[summary.status] ?? statusColorMap.UNPAID;
+  const statusLabel = t(`payments:${statusMeta.label}`);
 
   return (
     <AppDialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
@@ -62,37 +65,39 @@ export function PaymentDetailsDialog({
           }}
         >
           <Typography component="span" variant="h6" sx={{ fontWeight: 600 }}>
-            {t("paymentDetails")}
+            {t("payments:paymentDetails")}
           </Typography>
           <Chip
             size="small"
-            label={t(statusMeta.label)}
+            label={statusLabel}
             color={statusMeta.color}
             sx={{ fontWeight: 600 }}
           />
         </Box>
       </DialogTitle>
       <DialogContent dividers>
-        {isLoading ? (
+        {isDetailsLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
             <CircularProgress />
           </Box>
         ) : isError ? (
           <Typography color="error" sx={{ py: 3 }}>
-            {t("errorLoadingData")}
+            {t("payments:errorLoadingData")}
           </Typography>
         ) : (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <PaymentSummarySection summary={summary} />
             <Divider />
             <PaymentDailyWorksSection
-              records={data?.dailyWorks ?? []}
+              records={currentData?.dailyWorks ?? []}
               projectName={summary.projectName}
             />
             <Divider />
             <PaymentHistorySection
               summary={summary}
-              transactions={data?.transactions ?? []}
+              statusLabel={statusLabel}
+              dailyWorks={currentData?.dailyWorks ?? []}
+              transactions={currentData?.transactions ?? []}
               loading={isFetching}
               onRecordPayment={onRecordPayment}
             />
@@ -100,7 +105,7 @@ export function PaymentDetailsDialog({
         )}
       </DialogContent>
       <DialogActions>
-        <AppButton onClick={onClose}>{t("close")}</AppButton>
+        <AppButton onClick={onClose}>{t("payments:close")}</AppButton>
       </DialogActions>
     </AppDialog>
   );

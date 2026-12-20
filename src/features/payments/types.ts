@@ -23,6 +23,7 @@ export type RecordPaymentFormValues = z.infer<typeof recordPaymentSchema>;
 export interface PaymentSummary {
   contractorId: number;
   contractorName: string;
+  contractorPhone?: string | null;
 
   projectId: number;
   projectName: string;

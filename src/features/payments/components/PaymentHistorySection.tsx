@@ -1,5 +1,4 @@
-import { useMemo, useRef, useState } from "react";
-import dayjs from "dayjs";
+import { useRef, useState } from "react";
 import PaymentIcon from "@mui/icons-material/Payment";
 import {
   Box,
@@ -15,17 +14,14 @@ import { useTranslation } from "react-i18next";
 import { AppButton } from "@/components/ui";
 import { notify } from "@/shared/utils/notify";
 import { ExportButtonMenu } from "@/features/reports/components/ExportButtonMenu";
-import type { ExportColumnDef } from "@/features/reports/utils/export.types";
-import type {
-  PaymentDetails,
-  PaymentSummary,
-  PaymentTransaction,
-} from "../types";
+import type { PaymentDetails, PaymentSummary } from "../types";
 import { formatAmount } from "../utils";
 import { usePermissions } from "@/features/auth/hooks/usePermissions";
 
 interface Props {
   summary: PaymentSummary;
+  statusLabel: string;
+  dailyWorks: PaymentDetails["dailyWorks"];
   transactions: PaymentDetails["transactions"];
   loading?: boolean;
   onRecordPayment: (payment: PaymentSummary) => void;
@@ -33,112 +29,47 @@ interface Props {
 
 export function PaymentHistorySection({
   summary,
+  statusLabel,
+  dailyWorks,
   transactions,
   loading,
   onRecordPayment,
 }: Props) {
-  const { t, i18n } = useTranslation(["payments", "reports", "common"]);
+  const { t, i18n } = useTranslation([
+    "payments",
+    "reports",
+    "dailyWork",
+    "common",
+  ]);
   const isRtl = i18n.language === "ar" || i18n.dir() === "rtl";
 
   const { hasPermission } = usePermissions();
   const canRecordPayment =
     hasPermission("payments.create") || hasPermission("payments.edit");
 
-  const paymentColumns: ExportColumnDef<PaymentTransaction>[] = useMemo(
-    () => [
-      {
-        header: t("date"),
-        key: "paymentDate",
-        width: 16,
-        align: "center",
-        type: "date",
-        getExcelValue: (row) => row.paymentDate,
-        getPdfValue: (row) => row.paymentDate || "-",
-      },
-      {
-        header: t("paymentAmount"),
-        key: "amount",
-        width: 18,
-        align: "right",
-        type: "number",
-        getExcelValue: (row) => Number(row.amount) || 0,
-        getPdfValue: (row) => formatAmount(row.amount),
-      },
-      {
-        header: t("paymentMethod"),
-        key: "paymentMethod",
-        width: 16,
-        align: "center",
-        type: "string",
-        getExcelValue: (row) =>
-          t(row.paymentMethod === "CASH" ? "cash" : "transfer"),
-        getPdfValue: (row) =>
-          t(row.paymentMethod === "CASH" ? "cash" : "transfer"),
-      },
-      {
-        header: t("transferReferenceNumber"),
-        key: "referenceNumber",
-        width: 22,
-        align: "center",
-        type: "string",
-        getExcelValue: (row) => row.referenceNumber ?? "-",
-        getPdfValue: (row) => row.referenceNumber ?? "-",
-      },
-      {
-        header: t("notes"),
-        key: "notes",
-        width: 24,
-        align: isRtl ? "right" : "left",
-        type: "string",
-        getExcelValue: (row) => row.notes || "-",
-        getPdfValue: (row) => row.notes || "-",
-      },
-    ],
-    [t, isRtl],
-  );
-
-  const filterInfo = useMemo(() => {
-    const items: string[] = [];
-    if (summary.contractorName) {
-      items.push(`${t("contractor")}: ${summary.contractorName}`);
-    }
-    if (summary.projectName) {
-      items.push(`${t("project")}: ${summary.projectName}`);
-    }
-    if (summary.year && summary.month) {
-      items.push(
-        `${t("period")}: ${summary.year}/${String(summary.month).padStart(2, "0")}`,
-      );
-    }
-    return { items };
-  }, [summary, t]);
-
   const [isExporting, setIsExporting] = useState(false);
   const isExportingRef = useRef(false);
+  const hasExportableData = dailyWorks.length > 0 || transactions.length > 0;
 
   const handleExportExcel = async () => {
-    if (transactions.length === 0 || isExportingRef.current) return;
+    if (!hasExportableData || isExportingRef.current) return;
     isExportingRef.current = true;
     setIsExporting(true);
     try {
-      const sanitizedContractor = summary.contractorName
-        ? `${summary.contractorName.replace(/[\\/:*?"<>|]/g, "_")}_`
-        : "";
-      const { exportToExcel } = await import(
-        "@/features/reports/utils/exportExcel"
+      const { exportPaymentStatementExcel } = await import(
+        "../utils/exportPaymentStatement"
       );
-      await exportToExcel({
-        title: t("paymentHistory"),
-        filename: `${t("paymentHistory")}_${sanitizedContractor}${dayjs().format("YYYY-MM-DD")}`,
-        columns: paymentColumns,
-        data: transactions,
-        filterInfo,
+      await exportPaymentStatementExcel({
+        summary,
+        dailyWorks,
+        transactions,
+        statusLabel,
         isRtl,
         t,
       });
     } catch (error) {
       console.error(error);
-      notify.error(t("common:somethingWentWrong", t("somethingWentWrong")));
+      notify.error(t("common:somethingWentWrong", t("payments:somethingWentWrong")));
     } finally {
       isExportingRef.current = false;
       setIsExporting(false);
@@ -146,28 +77,24 @@ export function PaymentHistorySection({
   };
 
   const handleExportPdf = async () => {
-    if (transactions.length === 0 || isExportingRef.current) return;
+    if (!hasExportableData || isExportingRef.current) return;
     isExportingRef.current = true;
     setIsExporting(true);
     try {
-      const sanitizedContractor = summary.contractorName
-        ? `${summary.contractorName.replace(/[\\/:*?"<>|]/g, "_")}_`
-        : "";
-      const { exportToPdf } = await import(
-        "@/features/reports/utils/exportPdf"
+      const { exportPaymentStatementPdf } = await import(
+        "../utils/exportPaymentStatement"
       );
-      await exportToPdf({
-        title: t("paymentHistory"),
-        filename: `${t("paymentHistory")}_${sanitizedContractor}${dayjs().format("YYYY-MM-DD")}`,
-        columns: paymentColumns,
-        data: transactions,
-        filterInfo,
+      await exportPaymentStatementPdf({
+        summary,
+        dailyWorks,
+        transactions,
+        statusLabel,
         isRtl,
         t,
       });
     } catch (error) {
       console.error(error);
-      notify.error(t("common:somethingWentWrong", t("somethingWentWrong")));
+      notify.error(t("common:somethingWentWrong", t("payments:somethingWentWrong")));
     } finally {
       isExportingRef.current = false;
       setIsExporting(false);
@@ -184,7 +111,7 @@ export function PaymentHistorySection({
           disabled={loading}
           sx={{ mt: 1, mb: 2 }}
         >
-          {t("recordPayment")}
+          {t("payments:recordPayment")}
         </AppButton>
       )}
       <Box
@@ -203,10 +130,10 @@ export function PaymentHistorySection({
             fontSize: "1rem",
           }}
         >
-          {t("paymentHistory")}
+          {t("payments:paymentHistory")}
         </Typography>
         <ExportButtonMenu
-          disabled={loading || transactions.length === 0 || isExporting}
+          disabled={loading || !hasExportableData || isExporting}
           onExportExcel={handleExportExcel}
           onExportPdf={handleExportPdf}
         />
@@ -223,7 +150,7 @@ export function PaymentHistorySection({
                 "notes",
               ].map((key) => (
                 <TableCell key={key} sx={{ fontWeight: 600 }}>
-                  {t(key)}
+                  {t(`payments:${key}`)}
                 </TableCell>
               ))}
             </TableRow>
@@ -235,7 +162,9 @@ export function PaymentHistorySection({
                 <TableCell>{formatAmount(transaction.amount)}</TableCell>
                 <TableCell>
                   {t(
-                    transaction.paymentMethod === "CASH" ? "cash" : "transfer",
+                    transaction.paymentMethod === "CASH"
+                      ? "payments:cash"
+                      : "payments:transfer",
                   )}
                 </TableCell>
                 <TableCell>{transaction.referenceNumber ?? "-"}</TableCell>
@@ -245,7 +174,7 @@ export function PaymentHistorySection({
             {transactions.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} align="center">
-                  {t("noPaymentsRecorded")}
+                  {t("payments:noPaymentsRecorded")}
                 </TableCell>
               </TableRow>
             )}
