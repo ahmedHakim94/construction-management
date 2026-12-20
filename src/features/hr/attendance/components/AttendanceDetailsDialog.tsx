@@ -117,7 +117,7 @@ export function AttendanceDetailsDialog({
   const { t, i18n } = useTranslation(["hr", "common"]);
   const isArabic = i18n.language === "ar";
 
-  const { data: details, isLoading, isFetching } =
+  const { currentData: details, isLoading, isFetching } =
     useGetEmployeeAttendanceDetailsQuery(
       {
         employeeId: employee?.id ?? 0,

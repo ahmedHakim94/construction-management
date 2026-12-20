@@ -18,8 +18,10 @@ import {
   AppInput,
   AppSelect,
   AppTextarea,
+  DialogLoadingOverlay,
   type SelectOption,
 } from "@/components/ui";
+import { useInitialEditLoading } from "@/hooks/useInitialEditLoading";
 
 import {
   createEquipmentSchema,
@@ -111,18 +113,33 @@ export function EquipmentDialog({
       skip: !open || !isSuperAdminCreate,
     });
 
-  const { data: contractors, isFetching: contractorsLoading } =
-    useGetAllContractorsQuery(
-      isSuperAdminCreate ? selectedProjectId : undefined,
-      {
-        skip: !open || (isSuperAdminCreate && !selectedProjectId),
-      },
-    );
+  const {
+    data: contractors,
+    isFetching: contractorsLoading,
+    isError: contractorsError,
+  } = useGetAllContractorsQuery(
+    isSuperAdminCreate ? selectedProjectId : undefined,
+    {
+      skip: !open || (isSuperAdminCreate && !selectedProjectId),
+    },
+  );
 
-  const { data: equipmentTypes, isFetching: equipmentTypesLoading } =
-    useGetAllEquipmentTypeQuery(undefined, {
-      skip: !open || isLinkMode,
-    });
+  const {
+    data: equipmentTypes,
+    isFetching: equipmentTypesLoading,
+    isError: equipmentTypesError,
+  } = useGetAllEquipmentTypeQuery(undefined, {
+    skip: !open || isLinkMode,
+  });
+
+  const isInitialEditLoading = useInitialEditLoading({
+    open,
+    isEdit: !isCreate,
+    recordKey: equipment?.id,
+    isFetching: contractorsLoading || equipmentTypesLoading,
+    isReady: Boolean(contractors) && Boolean(equipmentTypes),
+    hasError: contractorsError || equipmentTypesError,
+  });
 
   const { data: availableEquipments, isFetching: loadingEquipments } =
     useGetAvailableEquipmentsQuery(
@@ -302,7 +319,13 @@ export function EquipmentDialog({
         {isCreate ? t("addEquipment") : t("editEquipment")}
       </DialogTitle>
 
-      <DialogContent>
+      <DialogContent
+        sx={{
+          position: "relative",
+          minHeight: isInitialEditLoading ? 260 : undefined,
+        }}
+      >
+        <DialogLoadingOverlay loading={isInitialEditLoading} />
         <Box
           component="form"
           onSubmit={

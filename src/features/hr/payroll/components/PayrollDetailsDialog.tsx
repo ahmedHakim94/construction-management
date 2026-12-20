@@ -143,7 +143,7 @@ export function PayrollDetailsDialog({
   const dir = isArabic ? "rtl" : "ltr";
 
   const {
-    data: fetchedDetails,
+    currentData: fetchedDetails,
     isLoading,
     isFetching,
   } = useGetEmployeePayrollDetailsQuery(

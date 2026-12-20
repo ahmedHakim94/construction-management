@@ -44,12 +44,15 @@ export default function UnlinkContractorDialog({
   const [selectedProjects, setSelectedProjects] = useState<number[]>([]);
 
   const {
-    data: projects = EMPTY_PROJECTS,
+    currentData: projects = EMPTY_PROJECTS,
     isLoading,
+    isFetching,
     isError,
   } = useGetContractorProjectsQuery(contractor?.id ?? 0, {
     skip: !open || !contractor || !isSuperAdmin,
   });
+
+  const isProjectsLoading = isLoading || isFetching;
 
   const [unlinkContractor, { isLoading: isUnlinking }] =
     useUnlinkContractorMutation();
@@ -109,7 +112,7 @@ export default function UnlinkContractorDialog({
                 {t("selectProjectsToUnlink")}
               </Typography>
 
-              {isLoading ? (
+              {isProjectsLoading ? (
                 <CircularProgress size={24} />
               ) : isError ? (
                 <Typography color="error">
